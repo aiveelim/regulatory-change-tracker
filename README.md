@@ -1,7 +1,7 @@
 # Regulatory Change Tracker (PoC)
 
 An automated regulatory change tracker for a UK FCA-regulated financial platform
-(modelled on a Marex-style commodities broker/clearer). It detects FCA regulatory
+(modelled on a global commodities broker/clearer). It detects FCA regulatory
 changes, assesses their impact against an internal control library, routes them to the
 responsible department and compliance team, identifies gaps with recommended
 process/workflow/tooling updates, and tracks remediation through to a fully audited
@@ -43,7 +43,7 @@ uv sync
 uv run streamlit run streamlit_app.py
 ```
 
-The app seeds itself on first run: 11 Marex-style departments, 23 controls mapped to FCA
+The app seeds itself on first run: 11 financial-firm-style departments, 23 controls mapped to FCA
 sourcebooks, 3 FCA sources and 3 curated demo changes (a CASS policy statement, a Market
 Watch surveillance letter, an operational resilience consultation).
 
