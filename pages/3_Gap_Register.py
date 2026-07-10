@@ -16,7 +16,8 @@ st.caption("Every identified gap across all regulatory changes, with recommendat
 gaps = db.q(
     """
     SELECT g.*, ch.title AS change_title, d.name AS department,
-           r.description AS recommendation, r.effort, r.status AS rec_status
+           r.description AS recommendation, r.effort, r.status AS rec_status,
+           (SELECT count(*) FROM required_changes rc WHERE rc.gap_id = g.id) AS required_change_count
     FROM gaps g
     JOIN changes ch ON ch.id = g.change_id
     LEFT JOIN departments d ON d.id = g.department_id
@@ -56,6 +57,21 @@ for g in filtered:
             )
             st.markdown(f"**{g['description'] or g['requirement']}**")
             st.caption(f"From: {g['change_title']}")
+            if g["required_change_count"]:
+                with st.expander(f"🔧 {g['required_change_count']} change(s) required by this update"):
+                    for rc in db.q(
+                        "SELECT * FROM required_changes WHERE gap_id = ? ORDER BY change_type", [g["id"]]
+                    ):
+                        meta = " · ".join(
+                            part for part in [
+                                rc["regulatory_reference"],
+                                f"deadline: {rc['deadline']}" if rc["deadline"] else "",
+                            ] if part
+                        )
+                        st.markdown(
+                            f"- `{rc['change_type']}` **{rc['target']}** - {rc['description']}"
+                            + (f"  \n  _{meta}_" if meta else "")
+                        )
             if g["recommendation"]:
                 st.markdown(f"💡 ({g['effort']}, {g['rec_status']}) {g['recommendation']}")
         with right:

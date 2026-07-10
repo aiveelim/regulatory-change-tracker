@@ -122,6 +122,17 @@ CREATE TABLE IF NOT EXISTS gaps (
     status TEXT NOT NULL DEFAULT 'open' -- open|closed
 );
 
+CREATE TABLE IF NOT EXISTS required_changes (
+    id TEXT PRIMARY KEY,
+    gap_id TEXT NOT NULL,
+    change_id TEXT NOT NULL,
+    change_type TEXT NOT NULL,          -- process|policy|system|control|training|reporting|documentation
+    target TEXT NOT NULL,               -- the procedure/policy/system/document/control that must change
+    description TEXT NOT NULL,          -- the concrete change required to comply
+    regulatory_reference TEXT,          -- rule/sourcebook reference driving the change
+    deadline TEXT                       -- compliance deadline stated in the regulation, if any
+);
+
 CREATE TABLE IF NOT EXISTS recommendations (
     id TEXT PRIMARY KEY,
     gap_id TEXT NOT NULL,

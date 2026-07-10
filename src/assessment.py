@@ -31,12 +31,36 @@ class GapRecommendation(BaseModel):
     effort: str = Field(description="small | medium | large")
 
 
+class RequiredChange(BaseModel):
+    change_type: str = Field(
+        description="process | policy | system | control | training | reporting | documentation"
+    )
+    target: str = Field(
+        description="The specific procedure, policy, system, control or document that must change"
+    )
+    description: str = Field(
+        description="The concrete change required to comply with the regulatory update"
+    )
+    regulatory_reference: str = Field(
+        default="",
+        description="Rule, sourcebook or paragraph reference in the update driving this change",
+    )
+    deadline: str = Field(
+        default="",
+        description="Compliance deadline stated in the regulation for this change, if any",
+    )
+
+
 class Gap(BaseModel):
     category: str = Field(description="process | workflow | tooling | control")
     severity: str = Field(description="low | medium | high | critical")
     requirement: str = Field(description="What the regulation requires")
     current_state: str = Field(description="Assumed/observed current state of the control or process")
     description: str
+    required_changes: list[RequiredChange] = Field(
+        default_factory=list,
+        description="Discrete changes the firm must make because of this regulatory update",
+    )
     recommendation: GapRecommendation
 
 
@@ -69,7 +93,7 @@ def _build_prompt(change: dict, candidates: list[dict], departments: list[dict])
         f"- {c['code']}: {c['name']} (tier1 score {c['combined_score']:.2f})" for c in candidates
     )
     dep_lines = "\n".join(f"- {d['name']}: {d['compliance_team']}" for d in departments)
-    return f"""You are the regulatory change analyst for Marex Financial, a UK FCA-regulated
+    return f"""You are the regulatory change analyst for a UK FCA-regulated
 commodities broker and clearer (clearing, agency & execution, market making,
 hedging & investment solutions).
 
@@ -89,7 +113,16 @@ Departments (use these exact names):
 Produce: a summary of firm impact; overall severity; which candidate controls are
 genuinely affected and why; which departments must act and why; and discrete gap
 items (regulation requires vs likely current state) each with a recommended
-change/update to workflow, process or tooling and an effort estimate."""
+change/update to workflow, process or tooling and an effort estimate.
+
+For every gap, also enumerate the specific REQUIRED CHANGES the regulatory update
+forces on the firm. Each required change must name what has to change (the exact
+procedure, policy, system, control, report or document - the target), classify it
+(process | policy | system | control | training | reporting | documentation),
+describe the concrete change needed to comply, cite the rule/sourcebook or
+paragraph reference in the update that drives it, and state the compliance
+deadline where the update specifies one. Focus on what is NEW or DIFFERENT
+because of this update, not pre-existing obligations the firm already meets."""
 
 
 def run_tier2(change_id: str, actor: str = "system") -> dict:
@@ -167,6 +200,10 @@ def _persist(
         "DELETE FROM gaps WHERE change_id = ? AND id NOT IN (SELECT gap_id FROM recommendations WHERE change_id = ? AND status != 'proposed')",
         [change_id, change_id],
     )
+    db.x(
+        "DELETE FROM required_changes WHERE change_id = ? AND gap_id NOT IN (SELECT id FROM gaps WHERE change_id = ?)",
+        [change_id, change_id],
+    )
 
     assessment_id = db.new_id()
     db.x(
@@ -224,6 +261,20 @@ def _persist(
                 gap.description,
             ],
         )
+        for rc in gap.required_changes:
+            db.x(
+                "INSERT INTO required_changes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    db.new_id(),
+                    gap_id,
+                    change_id,
+                    rc.change_type,
+                    rc.target,
+                    rc.description,
+                    rc.regulatory_reference or None,
+                    rc.deadline or None,
+                ],
+            )
         db.x(
             "INSERT INTO recommendations VALUES (?, ?, ?, ?, ?, 'proposed', NULL)",
             [db.new_id(), gap_id, change_id, gap.recommendation.description, gap.recommendation.effort],

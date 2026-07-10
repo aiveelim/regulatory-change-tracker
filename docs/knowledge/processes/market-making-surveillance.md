@@ -1,8 +1,8 @@
 ---
 type: process
 title: Market making surveillance
-description: Modelled Marex-style business process - principal market making in commodities and the market abuse surveillance wrapped around it.
-tags: [market-making, surveillance, mar, position-limits, marex]
+description: Modelled business process - principal market making in commodities and the market abuse surveillance wrapped around it.
+tags: [market-making, surveillance, mar, position-limits]
 timestamp: 2026-07-10
 ---
 

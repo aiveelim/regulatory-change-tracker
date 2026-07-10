@@ -11,7 +11,7 @@ timestamp: 2026-07-10
 
 This bundle catalogues the knowledge behind the Regulatory Change Tracker proof of
 concept: an automated pipeline that detects UK FCA regulatory changes, assesses their
-impact on a Marex-style firm's control library, aligns them to responsible departments,
+impact on the firm's control library, aligns them to responsible departments,
 identifies gaps and tracks remediation to a compliant state.
 
 ## Processes

@@ -1,7 +1,7 @@
 ---
 type: table
 title: Department
-description: An organisational unit modelled on Marex's structure - business segments and support functions, each with a responsible compliance team.
+description: An organisational unit modelled on a UK commodities broker/clearer - business segments and support functions, each with a responsible compliance team.
 resource: duckdb://tracker/departments
 tags: [entity, departments, organisation]
 timestamp: 2026-07-10
@@ -9,7 +9,7 @@ timestamp: 2026-07-10
 
 # Department (`departments`)
 
-Eleven seeded departments mirror Marex's organisation: the business segments (Clearing,
+Eleven seeded departments mirror a typical commodities broker/clearer organisation: the business segments (Clearing,
 Agency & Execution - Energy, Agency & Execution - Securities & Prime Services, Market
 Making, Hedging & Investment Solutions) and support functions (Operations & Settlements,
 Treasury & Client Assets, Risk, Compliance & Financial Crime, Regulatory Reporting,

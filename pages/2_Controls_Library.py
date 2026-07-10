@@ -11,7 +11,7 @@ bootstrap()
 actor = sidebar()
 
 st.title("🗂️ Controls library")
-st.caption("Internal control library mapped to Marex-style business processes and FCA sourcebooks.")
+st.caption("Internal control library mapped to the firm's business processes and FCA sourcebooks.")
 
 departments = db.q("SELECT * FROM departments ORDER BY function_type, name")
 dep_filter = st.multiselect("Department", [d["name"] for d in departments])

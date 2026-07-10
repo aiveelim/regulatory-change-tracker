@@ -62,7 +62,7 @@ flowchart TB
 | Remediate | `src/workflow.py` | Change detail - Tasks tab, Remediation board |
 | Audit | `src/db.py` (`audit_events`, `notifications`, `ai_usage`) | Change detail - Audit tab, sidebar |
 
-## Departments modelled (Marex-style organisation)
+## Departments modelled (commodities broker/clearer organisation)
 
 Business segments: Clearing; Agency & Execution - Energy; Agency & Execution -
 Securities & Prime Services; Market Making; Hedging & Investment Solutions.

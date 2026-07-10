@@ -1,7 +1,7 @@
 [project]
 name = "regulatory-change-tracker"
 version = "0.1.0"
-description = "PoC: automated UK FCA regulatory change tracking, impact assessment, gap analysis and remediation for a Marex-style regulated platform"
+description = "PoC: automated UK FCA regulatory change tracking, impact assessment, gap analysis and remediation for a UK-regulated commodities broker/clearer platform"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

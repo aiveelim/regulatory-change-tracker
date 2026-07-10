@@ -1,8 +1,8 @@
 ---
 type: process
 title: Clearing and margin management
-description: Modelled Marex-style business process - clearing client business on exchanges and CCPs, margining and client money protection.
-tags: [clearing, margin, cass, ccp, marex]
+description: Modelled business process - clearing client business on exchanges and CCPs, margining and client money protection.
+tags: [clearing, margin, cass, ccp]
 timestamp: 2026-07-10
 ---
 

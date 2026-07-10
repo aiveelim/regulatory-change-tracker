@@ -9,7 +9,7 @@ timestamp: 2026-07-10
 
 # Control (`controls`)
 
-The seeded library holds ~23 controls mapped to Marex-style business processes - see
+The seeded library holds ~23 controls mapped to the firm's business processes - see
 [clearing and margin](../processes/clearing-margin.md),
 [execution and transaction reporting](../processes/execution-transaction-reporting.md),
 [market making surveillance](../processes/market-making-surveillance.md) and

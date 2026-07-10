@@ -1,8 +1,8 @@
 ---
 type: process
 title: Structured product governance
-description: Modelled Marex-style business process - manufacturing and distributing bespoke hedging and structured investment products.
-tags: [product-governance, prod, consumer-duty, structured-products, marex]
+description: Modelled business process - manufacturing and distributing bespoke hedging and structured investment products.
+tags: [product-governance, prod, consumer-duty, structured-products]
 timestamp: 2026-07-10
 ---
 

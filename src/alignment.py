@@ -113,6 +113,23 @@ def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
     owner = dep[0]["head"] if dep else "Unassigned"
     dep_id = dep[0]["id"] if dep else None
 
+    # Carry the regulation-driven required changes into the task so the
+    # assignee sees exactly what must change and by when.
+    task_description = rec["description"]
+    req_changes = db.q(
+        "SELECT * FROM required_changes WHERE gap_id = ? ORDER BY change_type", [rec["gap_id"]]
+    )
+    if req_changes:
+        lines = []
+        for rc in req_changes:
+            line = f"- [{rc['change_type']}] {rc['target']}: {rc['description']}"
+            if rc["regulatory_reference"]:
+                line += f" (ref: {rc['regulatory_reference']})"
+            if rc["deadline"]:
+                line += f" — deadline: {rc['deadline']}"
+            lines.append(line)
+        task_description += "\n\nChanges required by the regulatory update:\n" + "\n".join(lines)
+
     task_id = db.new_id()
     db.x(
         """INSERT INTO tasks (id, change_id, gap_id, recommendation_id, title, description,
@@ -124,7 +141,7 @@ def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
             rec["gap_id"],
             rec_id,
             f"[{gap['category']}] {gap['description'][:80]}",
-            rec["description"],
+            task_description,
             owner,
             dep_id,
             due_date,

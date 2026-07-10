@@ -174,6 +174,22 @@ with tab_gaps:
             )
             st.markdown(f"**Requires:** {gap['requirement']}")
             st.markdown(f"**Current state:** {gap['current_state'] or '-'}")
+            req_changes = db.q(
+                "SELECT * FROM required_changes WHERE gap_id = ? ORDER BY change_type", [gap["id"]]
+            )
+            if req_changes:
+                st.markdown("**Changes required by this update:**")
+                for rc in req_changes:
+                    meta = " · ".join(
+                        part for part in [
+                            rc["regulatory_reference"],
+                            f"deadline: {rc['deadline']}" if rc["deadline"] else "",
+                        ] if part
+                    )
+                    st.markdown(
+                        f"- `{rc['change_type']}` **{rc['target']}** - {rc['description']}"
+                        + (f"  \n  _{meta}_" if meta else "")
+                    )
             recs = db.q("SELECT * FROM recommendations WHERE gap_id = ?", [gap["id"]])
             for rec in recs:
                 left, r = st.columns([7, 3])

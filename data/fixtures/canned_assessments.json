@@ -41,6 +41,29 @@
         "requirement": "Daily internal client money reconciliations must follow the newly prescribed methods for firms using the normal approach.",
         "current_state": "Current reconciliation procedure uses the firm's own documented method, last reviewed 2024; not aligned to the prescribed template.",
         "description": "Reconciliation methodology gap between existing procedure and PS26/4 prescribed method.",
+        "required_changes": [
+          {
+            "change_type": "process",
+            "target": "CASS 7 daily internal client money reconciliation procedure",
+            "description": "Replace the firm's own reconciliation method with the newly prescribed method for firms using the normal approach, including the prescribed comparison points and discrepancy treatment.",
+            "regulatory_reference": "PS26/4, amended CASS 7.15",
+            "deadline": "1 March 2027"
+          },
+          {
+            "change_type": "documentation",
+            "target": "Reconciliation workbook and evidencing pack",
+            "description": "Rebuild the reconciliation workbook to the prescribed template and retain dual-running evidence demonstrating equivalence before cut-over.",
+            "regulatory_reference": "PS26/4, amended CASS 7.15",
+            "deadline": "1 March 2027"
+          },
+          {
+            "change_type": "training",
+            "target": "Treasury operations reconciliation team",
+            "description": "Retrain the team on the prescribed method and update the reconciliation desk instructions.",
+            "regulatory_reference": "PS26/4",
+            "deadline": "1 March 2027"
+          }
+        ],
         "recommendation": {
           "description": "Update the CASS 7 reconciliation procedure to the prescribed method, revise the reconciliation workbook and retrain the Treasury operations team; evidence dual-running for one month before the deadline.",
           "effort": "medium"
@@ -52,6 +75,22 @@
         "requirement": "All client bank account acknowledgement letters must be re-issued on the new mandatory template within 12 months.",
         "current_state": "Acknowledgement letters exist for all client bank accounts but on the legacy template; no re-papering workflow exists.",
         "description": "No workflow to track re-papering of acknowledgement letters across ~40 client bank accounts.",
+        "required_changes": [
+          {
+            "change_type": "documentation",
+            "target": "Client bank account acknowledgement letters (~40 accounts)",
+            "description": "Re-issue every acknowledgement letter on the new mandatory template and obtain countersignature from each bank.",
+            "regulatory_reference": "PS26/4, CASS 7.18 template annex",
+            "deadline": "12 months from PS26/4 effective date"
+          },
+          {
+            "change_type": "process",
+            "target": "Monthly CASS governance pack",
+            "description": "Add a re-papering completeness check so unresolved letters are visible to CASS governance until the window closes.",
+            "regulatory_reference": "PS26/4",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Stand up a re-papering workflow with a tracker per bank account, owner and deadline; add a completeness check to the monthly CASS governance pack.",
           "effort": "small"
@@ -63,6 +102,22 @@
         "requirement": "New monthly CMAR fields must be populated from client money records.",
         "current_state": "CMAR production is semi-manual from spreadsheets; new fields are not captured by the current data extract.",
         "description": "CMAR data extract does not capture the new required fields.",
+        "required_changes": [
+          {
+            "change_type": "system",
+            "target": "CMAR data extract and field mapping",
+            "description": "Extend the extract to source the new CMAR fields from client money records and map them into the return.",
+            "regulatory_reference": "PS26/4, revised CMAR (SUP 16 Annex)",
+            "deadline": "First CMAR submission after 1 March 2027"
+          },
+          {
+            "change_type": "reporting",
+            "target": "CMAR pre-submission validation",
+            "description": "Add automated validation of the new fields against the daily reconciliation output before each submission.",
+            "regulatory_reference": "PS26/4",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Extend the CMAR data extract and mapping to cover the new fields, and add automated validation against the reconciliation output before submission.",
           "effort": "medium"
@@ -104,6 +159,22 @@
         "requirement": "Surveillance must cover order-level data including amendments and cancellations across electronic and voice-brokered business.",
         "current_state": "Current surveillance ingests executed trades and electronic orders; voice-brokered orders are only captured post-execution.",
         "description": "Voice order capture gap: amendments and cancellations on voice business are not surveilled.",
+        "required_changes": [
+          {
+            "change_type": "system",
+            "target": "Voice broking order capture and surveillance ingestion",
+            "description": "Capture voice-brokered orders at point of receipt, including amendments and cancellations, and feed them into the surveillance platform alongside electronic order flow.",
+            "regulatory_reference": "Market Watch 84, order-level surveillance expectations",
+            "deadline": ""
+          },
+          {
+            "change_type": "process",
+            "target": "Voice desk order handling procedure",
+            "description": "Amend desk procedures so voice orders are recorded at receipt rather than post-execution, enabling full lifecycle surveillance.",
+            "regulatory_reference": "Market Watch 84",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Extend order capture to voice broking workflows (order entry at point of receipt) and ingest amendments/cancellations into the surveillance platform.",
           "effort": "large"
@@ -115,6 +186,22 @@
         "requirement": "Cross-market surveillance must detect manipulation spanning related venues and OTC instruments.",
         "current_state": "Alert scenarios run per-market; no cross-market correlation scenarios are live.",
         "description": "No cross-market spoofing/layering scenarios covering lit plus OTC activity.",
+        "required_changes": [
+          {
+            "change_type": "control",
+            "target": "Surveillance alert scenario library",
+            "description": "Add cross-market manipulation scenarios correlating related lit venues and OTC instruments (e.g. LME vs OTC metals), calibrated to commodity-specific risk windows such as delivery periods and closing windows.",
+            "regulatory_reference": "Market Watch 84, cross-market manipulation observations",
+            "deadline": ""
+          },
+          {
+            "change_type": "documentation",
+            "target": "Scenario testing and calibration governance records",
+            "description": "Document scenario design, calibration testing and governance sign-off so the firm can evidence the new coverage to the FCA.",
+            "regulatory_reference": "Market Watch 84",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Design and calibrate cross-market scenarios for related instruments (e.g. LME vs OTC metals), with documented testing and governance sign-off.",
           "effort": "medium"
@@ -126,6 +213,22 @@
         "requirement": "STOR submissions require fuller narratives and complete order audit trails.",
         "current_state": "STOR template exists but narrative quality varies by analyst; order audit trail attached manually.",
         "description": "Inconsistent STOR quality and manual audit trail assembly.",
+        "required_changes": [
+          {
+            "change_type": "process",
+            "target": "STOR drafting and review procedure",
+            "description": "Introduce a narrative quality checklist and a peer review step before submission to meet the raised STOR quality bar.",
+            "regulatory_reference": "Market Watch 84, STOR quality expectations",
+            "deadline": ""
+          },
+          {
+            "change_type": "reporting",
+            "target": "Order audit trail extraction for STORs",
+            "description": "Automate extraction of the complete order audit trail for the reported window so every STOR attaches a full lifecycle record.",
+            "regulatory_reference": "Market Watch 84",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Introduce a STOR quality checklist and peer review step, and automate order audit trail extraction for the reported window.",
           "effort": "small"
@@ -167,6 +270,22 @@
         "requirement": "Firms must submit initial, intermediate and final incident reports when impact tolerances are (or are likely to be) breached.",
         "current_state": "Incident management runs in the ITSM tool with internal escalation only; no regulator-facing reporting workflow.",
         "description": "No workflow to produce and track regulator incident reports at the three required stages.",
+        "required_changes": [
+          {
+            "change_type": "process",
+            "target": "Operational incident management workflow",
+            "description": "Add a regulator-facing reporting branch with trigger criteria tied to impact tolerance breaches (or likely breaches) and tracking of the initial, intermediate and final report stages.",
+            "regulatory_reference": "CP26/9, proposed incident reporting rules",
+            "deadline": "Expected post-consultation implementation window"
+          },
+          {
+            "change_type": "documentation",
+            "target": "Incident report templates",
+            "description": "Create standardised initial/intermediate/final report templates matching the proposed content requirements.",
+            "regulatory_reference": "CP26/9",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Add a regulatory reporting branch to the incident workflow with templates for initial/intermediate/final reports and clear trigger criteria tied to impact tolerances.",
           "effort": "medium"
@@ -178,6 +297,22 @@
         "requirement": "Maintain and annually submit a register of material third-party arrangements covering technology, cloud and intra-group services.",
         "current_state": "Outsourcing inventory kept in a spreadsheet, last fully refreshed 18 months ago; intra-group arrangements not systematically captured.",
         "description": "Third-party register incomplete and not submission-ready.",
+        "required_changes": [
+          {
+            "change_type": "system",
+            "target": "Third-party arrangements register",
+            "description": "Move the register to a maintained system of record capturing technology, cloud and intra-group arrangements with owners and materiality flags, in the proposed submission format.",
+            "regulatory_reference": "CP26/9, material third-party register proposals",
+            "deadline": "Annual submission cycle once rules are made"
+          },
+          {
+            "change_type": "process",
+            "target": "Annual attestation and exit plan testing cycle",
+            "description": "Stand up an annual attestation of register completeness and scenario testing of exit plans for material arrangements.",
+            "regulatory_reference": "CP26/9",
+            "deadline": ""
+          }
+        ],
         "recommendation": {
           "description": "Move the third-party register to a maintained system of record with owners, materiality flags and intra-group coverage; schedule an annual attestation cycle.",
           "effort": "medium"

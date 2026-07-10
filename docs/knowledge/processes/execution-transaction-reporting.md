@@ -1,8 +1,8 @@
 ---
 type: process
 title: Execution and transaction reporting
-description: Modelled Marex-style business process - agency execution across energy and securities markets and the reporting obligations that follow.
-tags: [execution, best-execution, mifir, emir, prime-services, marex]
+description: Modelled business process - agency execution across energy and securities markets and the reporting obligations that follow.
+tags: [execution, best-execution, mifir, emir, prime-services]
 timestamp: 2026-07-10
 ---
 
