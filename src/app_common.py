@@ -48,7 +48,7 @@ def throttled_poll() -> list[dict]:
 def sidebar() -> str:
     """Common sidebar: role switcher, notifications, AI usage. Returns actor name."""
     st.sidebar.title("Regulatory Change Tracker")
-    st.sidebar.caption("UK FCA PoC - Marex-style platform")
+    st.sidebar.caption("PoC for Regulated Financial Firm - UK FCA only")
     role = st.sidebar.radio("Acting as", ROLES, key="role")
 
     unread = db.q("SELECT count(*) AS n FROM notifications WHERE NOT read")[0]["n"]
