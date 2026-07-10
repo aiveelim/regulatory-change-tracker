@@ -1,0 +1,65 @@
+"""Sources: configured FCA feeds/pages, poll status, manual poll."""
+
+import streamlit as st
+
+st.set_page_config(page_title="Sources", page_icon="📶", layout="wide")
+
+from src import db, ingestion, matching  # noqa: E402
+from src.app_common import bootstrap, sidebar, throttled_poll  # noqa: E402
+
+bootstrap()
+actor = sidebar()
+
+st.title("📶 Regulatory sources")
+st.caption(
+    "Configured UK FCA sources. Live polling runs automatically at most every 30 minutes; "
+    "use Poll now to force a fetch. Bundled fixture items keep the demo working offline."
+)
+
+col1, col2 = st.columns([1, 1])
+if col1.button("🔄 Poll sources now", type="primary"):
+    with st.spinner("Polling FCA sources..."):
+        results = ingestion.poll_all()
+    new_total = sum(r["new"] for r in results)
+    for r in results:
+        st.write(f"- **{r['name']}**: {r['new']} new item(s), status `{r['status']}`")
+    if new_total:
+        with st.spinner("Scoring new items with Tier 1..."):
+            for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
+                matching.score_change(change["id"])
+    st.success(f"Done - {new_total} new item(s).")
+
+if col2.button("📦 Reload demo fixture items"):
+    added = ingestion.load_demo_fixtures(actor)
+    for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
+        matching.score_change(change["id"])
+    st.success(f"{added} fixture item(s) loaded (duplicates skipped).")
+
+# Throttled auto-poll on page load (cached for 30 minutes).
+auto = throttled_poll()
+st.caption("Last auto-poll results: " + ", ".join(f"{r['name']}: {r['status']}" for r in auto))
+
+st.subheader("Configured sources")
+sources = db.q("SELECT * FROM sources ORDER BY name")
+st.dataframe(
+    [
+        {
+            "Source": s["name"],
+            "Type": s["source_type"],
+            "URL": s["url"],
+            "Last checked": s["last_checked"],
+            "Last status": s["last_status"] or "-",
+        }
+        for s in sources
+    ],
+    use_container_width=True,
+    hide_index=True,
+)
+
+st.subheader("Database")
+st.caption("The DuckDB file is ephemeral on Streamlit Cloud and re-seeds automatically on cold start.")
+if st.button("♻️ Reset database (re-seed from fixtures)"):
+    db.reset()
+    st.cache_resource.clear()
+    st.cache_data.clear()
+    st.rerun()

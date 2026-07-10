@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Clearing",
+    "function_type": "segment",
+    "head": "Elena Rossi",
+    "compliance_team": "Clearing Compliance",
+    "keywords": "clearing, CCP, exchange, margin, default fund, client money, CASS, LME, ICE, CME",
+    "profile": "Interface between exchanges and clients. Provides connectivity to over 60 exchanges and central clearing houses, margin management, client money segregation and default management for listed derivatives across metals, energy and agricultural markets."
+  },
+  {
+    "name": "Agency & Execution - Energy",
+    "function_type": "segment",
+    "head": "Tom Beckett",
+    "compliance_team": "Markets Compliance",
+    "keywords": "energy brokerage, OTC, price discovery, voice broking, oil, gas, power, environmental products, best execution",
+    "profile": "Matches buyers and sellers on an agency basis, facilitating price discovery and execution in global energy markets including oil, gas, power and environmental products."
+  },
+  {
+    "name": "Agency & Execution - Securities & Prime Services",
+    "function_type": "segment",
+    "head": "Priya Nair",
+    "compliance_team": "Markets Compliance",
+    "keywords": "equities, credit, FX, rates, prime brokerage, custody, capital introduction, portfolio financing, outsourced trading, securities-based swaps, transaction reporting",
+    "profile": "Provides liquidity and execution across equities, credit, financing, FX and rates. Prime Services delivers clearing, custody, capital introduction, portfolio financing and outsourced trading for institutional clients."
+  },
+  {
+    "name": "Market Making",
+    "function_type": "segment",
+    "head": "Marcus Webb",
+    "compliance_team": "Markets Compliance",
+    "keywords": "market making, principal trading, metals, agriculture, energy, financial securities, quotes, position limits, market abuse, benchmark",
+    "profile": "Acts as principal to provide direct market pricing to professional and wholesale counterparties, primarily in metals, agriculture, energy and financial securities markets."
+  },
+  {
+    "name": "Hedging & Investment Solutions",
+    "function_type": "segment",
+    "head": "Sofia Almeida",
+    "compliance_team": "Central Compliance",
+    "keywords": "structured products, structured notes, tailored hedging, target market, appropriateness, suitability, Consumer Duty, PROD, product governance",
+    "profile": "Offers bespoke hedging and investment solutions including structured products and tailored hedging strategies that allow producers and consumers to manage exposure to market prices and exchange rates."
+  },
+  {
+    "name": "Operations & Settlements",
+    "function_type": "support",
+    "head": "James O'Connor",
+    "compliance_team": "Central Compliance",
+    "keywords": "settlements, reconciliations, confirmations, trade lifecycle, corporate actions, failed trades, operational resilience",
+    "profile": "Post-trade operations: settlement, confirmations, reconciliations, trade lifecycle management and operational controls supporting all business segments."
+  },
+  {
+    "name": "Treasury & Client Assets",
+    "function_type": "support",
+    "head": "Hannah Lau",
+    "compliance_team": "Clearing Compliance",
+    "keywords": "client money, CASS, segregation, acknowledgement letters, treasury, liquidity, capital, MIFIDPRU, ICARA",
+    "profile": "Manages firm liquidity, regulatory capital and the protection of client money and assets under the FCA CASS regime, including segregation, reconciliations and acknowledgement letters."
+  },
+  {
+    "name": "Risk",
+    "function_type": "support",
+    "head": "Dmitri Volkov",
+    "compliance_team": "Central Compliance",
+    "keywords": "market risk, credit risk, liquidity risk, stress testing, limits, counterparty exposure, ICARA, wind-down",
+    "profile": "Second line risk management covering market, credit and liquidity risk, counterparty exposure, stress testing and risk appetite across all trading businesses."
+  },
+  {
+    "name": "Compliance & Financial Crime",
+    "function_type": "support",
+    "head": "Rachel Adeyemi",
+    "compliance_team": "Central Compliance",
+    "keywords": "AML, financial crime, sanctions, KYC, onboarding, SMCR, conduct, surveillance, conflicts of interest, training",
+    "profile": "Firm-wide compliance function: financial crime prevention, AML and sanctions screening, SMCR governance, conduct rules, conflicts management and compliance monitoring."
+  },
+  {
+    "name": "Regulatory Reporting",
+    "function_type": "support",
+    "head": "Ben Carter",
+    "compliance_team": "Central Compliance",
+    "keywords": "transaction reporting, MiFIR, EMIR, position reporting, regulatory returns, RegData, reconciliation, data quality",
+    "profile": "Owns transaction and position reporting obligations (MiFIR, EMIR, exchange position reporting) and periodic regulatory returns, including data quality controls and reconciliations."
+  },
+  {
+    "name": "Technology",
+    "function_type": "support",
+    "head": "Ana Petrova",
+    "compliance_team": "Central Compliance",
+    "keywords": "Neon platform, trading infrastructure, connectivity, cyber security, operational resilience, third party, cloud, change management",
+    "profile": "Builds and runs the Neon client platform and trading infrastructure: exchange connectivity, market data, cyber security, third-party/cloud services and technology change management."
+  }
+]

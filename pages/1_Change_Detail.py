@@ -1,0 +1,245 @@
+"""Change detail: source text, tiered assessment, alignment, gaps, tasks, audit."""
+
+import streamlit as st
+
+st.set_page_config(page_title="Change detail", page_icon="🔎", layout="wide")
+
+from src import alignment, assessment, db, matching, workflow  # noqa: E402
+from src.app_common import bootstrap, severity_badge, sidebar, status_label  # noqa: E402
+
+bootstrap()
+actor = sidebar()
+is_lead = actor == "Compliance Lead"
+
+change_id = st.session_state.get("selected_change")
+if not change_id:
+    changes = db.q("SELECT id, title FROM changes ORDER BY created_at DESC")
+    if not changes:
+        st.info("No changes yet - poll sources or add one from the Inbox.")
+        st.stop()
+    options = {c["title"]: c["id"] for c in changes}
+    picked = st.selectbox("Select a change", list(options))
+    change_id = options[picked]
+    st.session_state["selected_change"] = change_id
+
+rows = db.q("SELECT * FROM changes WHERE id = ?", [change_id])
+if not rows:
+    st.error("Change not found.")
+    st.stop()
+change = rows[0]
+
+st.title(change["title"])
+st.markdown(f"{status_label(change['status'])} · {severity_badge(change['priority'])} · "
+            f"[source]({change['source_url']})")
+
+# ---- Lifecycle actions -------------------------------------------------------
+progress = workflow.change_progress(change_id)
+next_states = workflow.ALLOWED_TRANSITIONS.get(change["status"], [])
+if next_states and is_lead:
+    cols = st.columns(len(next_states) + 2)
+    for i, ns in enumerate(next_states):
+        if cols[i].button(f"Move to {ns}", key=f"mv_{ns}"):
+            ok, msg = workflow.transition(change_id, ns, actor)
+            (st.success if ok else st.error)(msg)
+            if ok:
+                st.rerun()
+elif not is_lead:
+    st.caption("Switch to Compliance Lead in the sidebar to manage the change lifecycle.")
+
+tab_src, tab_assess, tab_align, tab_gaps, tab_tasks, tab_audit = st.tabs(
+    ["📄 Source", "🧠 Assessment", "🧭 Departments", "🕳️ Gaps & recommendations", "🛠️ Tasks", "📜 Audit trail"]
+)
+
+# ---- Source ------------------------------------------------------------------
+with tab_src:
+    st.subheader("Summary")
+    st.write(change["summary"] or "-")
+    st.subheader("Full text")
+    st.text_area("raw", change["raw_text"] or "", height=300, disabled=True, label_visibility="collapsed")
+
+# ---- Assessment --------------------------------------------------------------
+with tab_assess:
+    c1, c2 = st.columns(2)
+    if c1.button("▶ Run / refresh Tier 1 (free semantic match)"):
+        matching.score_change(change_id)
+        st.rerun()
+    tier2_label = "▶ Run Tier 2 (LLM)" if assessment.llm_available() else "▶ Run Tier 2 (fixture fallback - no API key)"
+    if c2.button(tier2_label):
+        with st.spinner("Running Tier 2 assessment..."):
+            assessment.run_tier2(change_id, actor)
+        st.rerun()
+
+    assessments = db.q(
+        "SELECT * FROM assessments WHERE change_id = ? ORDER BY created_at DESC", [change_id]
+    )
+    if not assessments:
+        st.info("Not assessed yet. Run Tier 1 to score this change against the control library.")
+    for a in assessments:
+        with st.container(border=True):
+            st.markdown(
+                f"**{a['tier'].upper()}** · {severity_badge(a['severity'])} · model `{a['model_used']}` · "
+                f"tokens {a['prompt_tokens'] + a['completion_tokens']}"
+            )
+            st.write(a["summary"])
+
+    links = db.q(
+        """SELECT ac.*, c.code, c.name, d.name AS department FROM assessment_controls ac
+           JOIN controls c ON c.id = ac.control_id
+           JOIN departments d ON d.id = c.department_id
+           WHERE ac.change_id = ? ORDER BY coalesce(ac.combined_score, 0) DESC""",
+        [change_id],
+    )
+    if links:
+        st.subheader("Linked controls")
+        for link in links:
+            with st.container(border=True):
+                left, mid, r = st.columns([5, 4, 2])
+                score = (
+                    f"semantic {link['tier1_score']:.2f} + boost {link['rule_boost']:.2f} = **{link['combined_score']:.2f}**"
+                    if link["combined_score"] is not None
+                    else "LLM-added"
+                )
+                left.markdown(f"**{link['code']} - {link['name']}**  \n{link['department']}")
+                mid.markdown(f"{score}  \n_{link['rationale']}_")
+                status = link["status"]
+                if is_lead and status == "suggested":
+                    if r.button("✔ Confirm", key=f"cok_{link['id']}"):
+                        db.x("UPDATE assessment_controls SET status='confirmed' WHERE id = ?", [link["id"]])
+                        db.audit(actor, "assessment_control", link["id"], "control_confirmed", link["code"])
+                        st.rerun()
+                    if r.button("✖ Reject", key=f"cno_{link['id']}"):
+                        db.x("UPDATE assessment_controls SET status='rejected' WHERE id = ?", [link["id"]])
+                        db.audit(actor, "assessment_control", link["id"], "control_rejected", link["code"])
+                        st.rerun()
+                else:
+                    r.markdown({"confirmed": "✔ confirmed", "rejected": "✖ rejected"}.get(status, "suggested"))
+
+# ---- Departments -------------------------------------------------------------
+with tab_align:
+    if st.button("▶ Route to departments (embeddings + control inheritance)"):
+        alignment.route_departments(change_id, actor)
+        st.rerun()
+    aligns = db.q(
+        """SELECT a.*, d.name AS department, d.compliance_team, d.head FROM alignments a
+           JOIN departments d ON d.id = a.department_id
+           WHERE a.change_id = ? ORDER BY a.confidence DESC""",
+        [change_id],
+    )
+    if not aligns:
+        st.info("No department routing yet. Run Tier 2 assessment and/or the router above.")
+    for al in aligns:
+        with st.container(border=True):
+            left, mid, r = st.columns([4, 5, 2])
+            left.markdown(f"**{al['department']}**  \n{al['compliance_team']} · head: {al['head']}")
+            mid.markdown(f"confidence {al['confidence']:.2f}  \n_{al['rationale']}_")
+            if is_lead and al["status"] == "suggested":
+                if r.button("✔ Confirm", key=f"aok_{al['id']}"):
+                    alignment.set_alignment_status(al["id"], "confirmed", actor)
+                    st.rerun()
+                if r.button("✖ Reject", key=f"ano_{al['id']}"):
+                    alignment.set_alignment_status(al["id"], "rejected", actor)
+                    st.rerun()
+            else:
+                r.markdown({"confirmed": "✔ confirmed", "rejected": "✖ rejected"}.get(al["status"], "suggested"))
+
+# ---- Gaps & recommendations ---------------------------------------------------
+with tab_gaps:
+    gaps = db.q("SELECT * FROM gaps WHERE change_id = ? ORDER BY severity DESC", [change_id])
+    if not gaps:
+        st.info("No gaps identified yet. Run the Tier 2 assessment to generate the gap analysis.")
+
+    @st.dialog("Edit recommendation")
+    def edit_rec_dialog(rec_id: str, current_desc: str, current_effort: str):
+        desc = st.text_area("Recommendation", value=current_desc, height=120)
+        effort = st.selectbox(
+            "Effort", ["small", "medium", "large"],
+            index=["small", "medium", "large"].index(current_effort or "medium"),
+        )
+        if st.button("Save", type="primary"):
+            alignment.edit_recommendation(rec_id, desc, effort, actor)
+            st.rerun()
+
+    @st.dialog("Reject recommendation")
+    def reject_rec_dialog(rec_id: str):
+        reason = st.text_input("Reason for rejection")
+        if st.button("Reject", type="primary", disabled=not reason):
+            alignment.reject_recommendation(rec_id, reason, actor)
+            st.rerun()
+
+    for gap in gaps:
+        with st.container(border=True):
+            st.markdown(
+                f"`{gap['category']}` · {severity_badge(gap['severity'])} · "
+                f"{'🔓 open' if gap['status'] == 'open' else '🔒 closed'}"
+            )
+            st.markdown(f"**Requires:** {gap['requirement']}")
+            st.markdown(f"**Current state:** {gap['current_state'] or '-'}")
+            recs = db.q("SELECT * FROM recommendations WHERE gap_id = ?", [gap["id"]])
+            for rec in recs:
+                left, r = st.columns([7, 3])
+                left.markdown(f"💡 **Recommendation** ({rec['effort']}): {rec['description']}")
+                if rec["status"] == "proposed" and is_lead:
+                    b1, b2, b3 = r.columns(3)
+                    if b1.button("✔", key=f"rok_{rec['id']}", help="Accept and create task"):
+                        alignment.accept_recommendation(rec["id"], actor)
+                        st.rerun()
+                    if b2.button("✏️", key=f"red_{rec['id']}", help="Edit"):
+                        edit_rec_dialog(rec["id"], rec["description"], rec["effort"])
+                    if b3.button("✖", key=f"rno_{rec['id']}", help="Reject"):
+                        reject_rec_dialog(rec["id"])
+                else:
+                    label = {"converted": "✔ converted to task", "rejected": f"✖ rejected: {rec['reject_reason']}"}
+                    r.markdown(label.get(rec["status"], rec["status"]))
+
+# ---- Tasks ---------------------------------------------------------------------
+with tab_tasks:
+    st.caption(
+        f"{progress['tasks_closed']}/{progress['tasks_total']} tasks closed · "
+        f"{progress['proposed_recommendations']} recommendation(s) awaiting review"
+    )
+    tasks = db.q(
+        """SELECT t.*, d.name AS department FROM tasks t
+           LEFT JOIN departments d ON d.id = t.department_id
+           WHERE t.change_id = ? ORDER BY t.created_at""",
+        [change_id],
+    )
+    for t in tasks:
+        with st.container(border=True):
+            left, mid, r = st.columns([5, 3, 3])
+            left.markdown(f"**{t['title']}**  \n{t['description'] or ''}")
+            mid.markdown(f"👤 {t['owner']} · {t['department'] or '-'}  \nstatus: `{t['status']}`")
+            new_status = r.selectbox(
+                "Set status", workflow.TASK_STATUSES,
+                index=workflow.TASK_STATUSES.index(t["status"]),
+                key=f"ts_{t['id']}", label_visibility="collapsed",
+            )
+            if new_status != t["status"]:
+                note = ""
+                if new_status == "waived":
+                    note = r.text_input("Waive reason", key=f"wr_{t['id']}")
+                    if not note:
+                        st.stop()
+                workflow.set_task_status(t["id"], new_status, actor, note)
+                st.rerun()
+
+    with st.expander("➕ Add ad-hoc task"):
+        title = st.text_input("Task title", key="new_task_title")
+        desc = st.text_area("Description", key="new_task_desc")
+        owner = st.text_input("Owner", key="new_task_owner")
+        if st.button("Create task", disabled=not (title and owner)):
+            workflow.create_task(change_id, title, desc, owner, actor)
+            st.rerun()
+
+# ---- Audit ---------------------------------------------------------------------
+with tab_audit:
+    events = db.q(
+        """SELECT * FROM audit_events
+           WHERE entity_id = ? OR entity_id IN (SELECT id FROM tasks WHERE change_id = ?)
+              OR entity_id IN (SELECT id FROM recommendations WHERE change_id = ?)
+              OR entity_id IN (SELECT id FROM alignments WHERE change_id = ?)
+              OR entity_id IN (SELECT id FROM assessment_controls WHERE change_id = ?)
+           ORDER BY ts DESC""",
+        [change_id, change_id, change_id, change_id, change_id],
+    )
+    for e in events:
+        st.markdown(f"`{e['ts']:%Y-%m-%d %H:%M:%S}` · **{e['actor']}** · {e['action']} · {e['detail']}")

@@ -1,0 +1,195 @@
+{
+  "cass_update": {
+    "summary": "PS26/4 materially tightens the CASS regime the firm operates for client money (CASS 7) and custody assets (CASS 6). Enhanced daily reconciliation methods, a mandatory acknowledgement letter template with a 12-month re-papering window, extended third-party bank records, clarified margin segregation for cleared derivatives, and new CMAR fields all bite directly on Clearing and Treasury & Client Assets processes. Compliance deadline is 1 March 2027.",
+    "severity": "high",
+    "control_links": [
+      {
+        "control_code": "CL-01",
+        "rationale": "Core impact: prescribed daily internal reconciliation methods change how the CASS 7 reconciliations must be performed and evidenced."
+      },
+      {
+        "control_code": "AE-05",
+        "rationale": "CASS 6 custody amendments affect Prime Services safe custody reconciliations and records."
+      },
+      {
+        "control_code": "CL-02",
+        "rationale": "Clarified segregation of margin passed to CCPs and clearing brokers affects margin call and cover processes."
+      },
+      {
+        "control_code": "FW-05",
+        "rationale": "CMAR reporting changes flow into regulatory returns overseen alongside MIFIDPRU/ICARA reporting."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Treasury & Client Assets",
+        "rationale": "Owns client money segregation, reconciliations and acknowledgement letters."
+      },
+      {
+        "department": "Clearing",
+        "rationale": "Margin segregation for cleared derivatives and client porting are Clearing processes."
+      },
+      {
+        "department": "Agency & Execution - Securities & Prime Services",
+        "rationale": "CASS 6 custody changes affect Prime Services custody operations."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "process",
+        "severity": "high",
+        "requirement": "Daily internal client money reconciliations must follow the newly prescribed methods for firms using the normal approach.",
+        "current_state": "Current reconciliation procedure uses the firm's own documented method, last reviewed 2024; not aligned to the prescribed template.",
+        "description": "Reconciliation methodology gap between existing procedure and PS26/4 prescribed method.",
+        "recommendation": {
+          "description": "Update the CASS 7 reconciliation procedure to the prescribed method, revise the reconciliation workbook and retrain the Treasury operations team; evidence dual-running for one month before the deadline.",
+          "effort": "medium"
+        }
+      },
+      {
+        "category": "workflow",
+        "severity": "medium",
+        "requirement": "All client bank account acknowledgement letters must be re-issued on the new mandatory template within 12 months.",
+        "current_state": "Acknowledgement letters exist for all client bank accounts but on the legacy template; no re-papering workflow exists.",
+        "description": "No workflow to track re-papering of acknowledgement letters across ~40 client bank accounts.",
+        "recommendation": {
+          "description": "Stand up a re-papering workflow with a tracker per bank account, owner and deadline; add a completeness check to the monthly CASS governance pack.",
+          "effort": "small"
+        }
+      },
+      {
+        "category": "tooling",
+        "severity": "medium",
+        "requirement": "New monthly CMAR fields must be populated from client money records.",
+        "current_state": "CMAR production is semi-manual from spreadsheets; new fields are not captured by the current data extract.",
+        "description": "CMAR data extract does not capture the new required fields.",
+        "recommendation": {
+          "description": "Extend the CMAR data extract and mapping to cover the new fields, and add automated validation against the reconciliation output before submission.",
+          "effort": "medium"
+        }
+      }
+    ]
+  },
+  "mar_update": {
+    "summary": "Market Watch 84 sets supervisory expectations squarely aimed at commodity derivatives firms trading as principal: order-level surveillance including amendments/cancellations across electronic and voice business, cross-market manipulation detection spanning lit and OTC, commodity-calibrated alert scenarios (delivery periods, position limits, closing windows), and higher STOR quality. Direct read-across to the firm's Market Making desks and surveillance function.",
+    "severity": "high",
+    "control_links": [
+      {
+        "control_code": "MM-01",
+        "rationale": "Primary impact: surveillance coverage, cross-market detection and STOR quality are all MM-01 obligations."
+      },
+      {
+        "control_code": "MM-02",
+        "rationale": "Alert calibration to position limits and delivery periods depends on position limit monitoring data."
+      },
+      {
+        "control_code": "MM-04",
+        "rationale": "Closing price window scenarios interact with benchmark contribution controls around reference prices."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Market Making",
+        "rationale": "Principal trading desks in metals, agriculture and energy are the primary subject of the observations."
+      },
+      {
+        "department": "Compliance & Financial Crime",
+        "rationale": "Owns the surveillance platform, alert triage and STOR submission process."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "tooling",
+        "severity": "high",
+        "requirement": "Surveillance must cover order-level data including amendments and cancellations across electronic and voice-brokered business.",
+        "current_state": "Current surveillance ingests executed trades and electronic orders; voice-brokered orders are only captured post-execution.",
+        "description": "Voice order capture gap: amendments and cancellations on voice business are not surveilled.",
+        "recommendation": {
+          "description": "Extend order capture to voice broking workflows (order entry at point of receipt) and ingest amendments/cancellations into the surveillance platform.",
+          "effort": "large"
+        }
+      },
+      {
+        "category": "process",
+        "severity": "medium",
+        "requirement": "Cross-market surveillance must detect manipulation spanning related venues and OTC instruments.",
+        "current_state": "Alert scenarios run per-market; no cross-market correlation scenarios are live.",
+        "description": "No cross-market spoofing/layering scenarios covering lit plus OTC activity.",
+        "recommendation": {
+          "description": "Design and calibrate cross-market scenarios for related instruments (e.g. LME vs OTC metals), with documented testing and governance sign-off.",
+          "effort": "medium"
+        }
+      },
+      {
+        "category": "workflow",
+        "severity": "medium",
+        "requirement": "STOR submissions require fuller narratives and complete order audit trails.",
+        "current_state": "STOR template exists but narrative quality varies by analyst; order audit trail attached manually.",
+        "description": "Inconsistent STOR quality and manual audit trail assembly.",
+        "recommendation": {
+          "description": "Introduce a STOR quality checklist and peer review step, and automate order audit trail extraction for the reported window.",
+          "effort": "small"
+        }
+      }
+    ]
+  },
+  "opres_update": {
+    "summary": "CP26/9 proposes standardised operational incident reporting (initial/intermediate/final reports on impact tolerance breaches), an annual register of material third-party arrangements including cloud and intra-group services, and scenario testing of exit plans. Consultation stage, but implementation lead time for the register and reporting workflow is significant; affects Operations, Technology and the firm's resilience self-assessment.",
+    "severity": "medium",
+    "control_links": [
+      {
+        "control_code": "FW-03",
+        "rationale": "Incident reporting hooks directly into the important business services and impact tolerance framework."
+      },
+      {
+        "control_code": "FW-04",
+        "rationale": "The material third-party register and exit plan testing extend existing outsourcing controls."
+      },
+      {
+        "control_code": "FW-07",
+        "rationale": "Incident response procedures must produce the data needed for the new report types."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Operations & Settlements",
+        "rationale": "Owns operational resilience framework and incident management for business services."
+      },
+      {
+        "department": "Technology",
+        "rationale": "Owns third-party/cloud arrangements, exit plans and incident response tooling."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "workflow",
+        "severity": "medium",
+        "requirement": "Firms must submit initial, intermediate and final incident reports when impact tolerances are (or are likely to be) breached.",
+        "current_state": "Incident management runs in the ITSM tool with internal escalation only; no regulator-facing reporting workflow.",
+        "description": "No workflow to produce and track regulator incident reports at the three required stages.",
+        "recommendation": {
+          "description": "Add a regulatory reporting branch to the incident workflow with templates for initial/intermediate/final reports and clear trigger criteria tied to impact tolerances.",
+          "effort": "medium"
+        }
+      },
+      {
+        "category": "tooling",
+        "severity": "medium",
+        "requirement": "Maintain and annually submit a register of material third-party arrangements covering technology, cloud and intra-group services.",
+        "current_state": "Outsourcing inventory kept in a spreadsheet, last fully refreshed 18 months ago; intra-group arrangements not systematically captured.",
+        "description": "Third-party register incomplete and not submission-ready.",
+        "recommendation": {
+          "description": "Move the third-party register to a maintained system of record with owners, materiality flags and intra-group coverage; schedule an annual attestation cycle.",
+          "effort": "medium"
+        }
+      }
+    ]
+  },
+  "generic": {
+    "summary": "This regulatory update has been assessed against the firm's control library. The linked controls represent the most semantically relevant matches; review the source text and confirm or reject the suggested links, then run department alignment to identify gaps and recommendations.",
+    "severity": "medium",
+    "control_links": [],
+    "departments": [],
+    "gaps": []
+  }
+}

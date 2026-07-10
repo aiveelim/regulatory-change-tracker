@@ -1,0 +1,17 @@
+[
+  {
+    "name": "FCA News RSS",
+    "url": "https://www.fca.org.uk/news/rss.xml",
+    "source_type": "rss"
+  },
+  {
+    "name": "FCA Publications RSS",
+    "url": "https://www.fca.org.uk/publications/rss.xml",
+    "source_type": "rss"
+  },
+  {
+    "name": "FCA Policy Statements page",
+    "url": "https://www.fca.org.uk/publications/search-results?np_category=policy%20statements",
+    "source_type": "page"
+  }
+]

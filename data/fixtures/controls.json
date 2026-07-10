@@ -1,0 +1,218 @@
+[
+  {
+    "code": "CL-01",
+    "name": "Client money segregation & CASS 7 reconciliations",
+    "description": "Daily internal and external client money reconciliations, segregation of client funds in approved banks, and resolution of reconciliation breaks under CASS 7.",
+    "owner": "Hannah Lau",
+    "department": "Treasury & Client Assets",
+    "sourcebooks": "CASS",
+    "keywords": "client money, segregation, reconciliation, CASS 7, acknowledgement letter, trust status"
+  },
+  {
+    "code": "CL-02",
+    "name": "Margin call management",
+    "description": "Intraday and end-of-day margin calls to clients for exchange-traded derivatives, monitoring of margin cover, escalation and close-out procedures for unmet calls.",
+    "owner": "Elena Rossi",
+    "department": "Clearing",
+    "sourcebooks": "CASS, MIFIDPRU",
+    "keywords": "margin, initial margin, variation margin, call, cover, close-out"
+  },
+  {
+    "code": "CL-03",
+    "name": "CCP default fund & porting arrangements",
+    "description": "Management of default fund contributions to central counterparties, client porting arrangements and default management procedures.",
+    "owner": "Elena Rossi",
+    "department": "Clearing",
+    "sourcebooks": "EMIR, MIFIDPRU",
+    "keywords": "default fund, CCP, porting, default management, central counterparty"
+  },
+  {
+    "code": "CL-04",
+    "name": "Exchange & CCP connectivity controls",
+    "description": "Access controls, conformance testing and kill-switch procedures for direct connections to exchanges and clearing houses.",
+    "owner": "Ana Petrova",
+    "department": "Technology",
+    "sourcebooks": "MiFID II",
+    "keywords": "connectivity, DEA, direct market access, kill switch, conformance"
+  },
+  {
+    "code": "AE-01",
+    "name": "Best execution monitoring",
+    "description": "Monitoring of execution quality across venues for agency orders, periodic best execution reviews, RTS 27/28-style reporting and client disclosure of execution policy.",
+    "owner": "Priya Nair",
+    "department": "Agency & Execution - Securities & Prime Services",
+    "sourcebooks": "COBS",
+    "keywords": "best execution, execution quality, venue analysis, order routing"
+  },
+  {
+    "code": "AE-02",
+    "name": "Order handling & allocation",
+    "description": "Fair and prompt handling of client orders, timestamping, aggregation and allocation policies including IPO and block allocations.",
+    "owner": "Tom Beckett",
+    "department": "Agency & Execution - Energy",
+    "sourcebooks": "COBS",
+    "keywords": "order handling, allocation, aggregation, timestamping, client limit orders"
+  },
+  {
+    "code": "AE-03",
+    "name": "MiFIR transaction reporting",
+    "description": "Complete, accurate and timely T+1 transaction reports to the FCA via ARM, field-level data quality controls, reconciliation to front office records and error/omission notifications.",
+    "owner": "Ben Carter",
+    "department": "Regulatory Reporting",
+    "sourcebooks": "MiFIR, SUP",
+    "keywords": "transaction reporting, ARM, RTS 22, data quality, reconciliation, error notification"
+  },
+  {
+    "code": "AE-04",
+    "name": "EMIR trade reporting & reconciliation",
+    "description": "Reporting of derivative trades to trade repositories under UK EMIR, pairing/matching breaks management and periodic portfolio reconciliation with counterparties.",
+    "owner": "Ben Carter",
+    "department": "Regulatory Reporting",
+    "sourcebooks": "EMIR",
+    "keywords": "EMIR, trade repository, UTI, portfolio reconciliation, delegated reporting"
+  },
+  {
+    "code": "AE-05",
+    "name": "Custody & asset safeguarding (CASS 6)",
+    "description": "Safe custody of client assets in Prime Services: segregation, internal/external custody reconciliations, and securities lending consent controls under CASS 6.",
+    "owner": "Priya Nair",
+    "department": "Agency & Execution - Securities & Prime Services",
+    "sourcebooks": "CASS",
+    "keywords": "custody, safe custody, CASS 6, asset reconciliation, securities lending"
+  },
+  {
+    "code": "AE-06",
+    "name": "Capital introduction conflicts management",
+    "description": "Identification and management of conflicts of interest in capital introduction and prime brokerage relationships, including information barriers and disclosure.",
+    "owner": "Priya Nair",
+    "department": "Agency & Execution - Securities & Prime Services",
+    "sourcebooks": "SYSC, COBS",
+    "keywords": "capital introduction, conflicts of interest, information barriers, prime brokerage"
+  },
+  {
+    "code": "MM-01",
+    "name": "Market abuse surveillance",
+    "description": "Automated surveillance of orders and trades for insider dealing, manipulation and attempted manipulation across principal and client flow, alert triage and STOR submission.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "MAR",
+    "keywords": "market abuse, surveillance, STOR, insider dealing, manipulation, spoofing, layering"
+  },
+  {
+    "code": "MM-02",
+    "name": "Position limits monitoring",
+    "description": "Monitoring of commodity derivative positions against exchange and FCA position limits, client position aggregation and limit breach escalation.",
+    "owner": "Marcus Webb",
+    "department": "Market Making",
+    "sourcebooks": "MiFID II",
+    "keywords": "position limits, commodity derivatives, aggregation, breach, reporting"
+  },
+  {
+    "code": "MM-03",
+    "name": "Principal trading conflicts & market making agreements",
+    "description": "Controls over trading as principal alongside client business, market making scheme obligations and management of conflicts between market making and agency desks.",
+    "owner": "Marcus Webb",
+    "department": "Market Making",
+    "sourcebooks": "MiFID II, SYSC",
+    "keywords": "principal trading, market making agreement, conflicts, quoting obligations"
+  },
+  {
+    "code": "MM-04",
+    "name": "Benchmark contribution controls",
+    "description": "Governance and input data controls for contributions to commodity benchmarks and reference prices, including submitter conduct rules and record keeping.",
+    "owner": "Marcus Webb",
+    "department": "Market Making",
+    "sourcebooks": "BMR",
+    "keywords": "benchmark, submission, input data, LME closing price, reference price"
+  },
+  {
+    "code": "HI-01",
+    "name": "Structured product governance & target market review",
+    "description": "Product approval process for structured products, target market definition, periodic product reviews and distributor feedback loops under PROD.",
+    "owner": "Sofia Almeida",
+    "department": "Hedging & Investment Solutions",
+    "sourcebooks": "PROD",
+    "keywords": "product governance, target market, product approval, structured products, distributor"
+  },
+  {
+    "code": "HI-02",
+    "name": "Client appropriateness & suitability assessment",
+    "description": "Appropriateness testing for complex products and suitability assessments where advice is given, including knowledge and experience checks for hedging clients.",
+    "owner": "Sofia Almeida",
+    "department": "Hedging & Investment Solutions",
+    "sourcebooks": "COBS",
+    "keywords": "appropriateness, suitability, complex products, knowledge and experience"
+  },
+  {
+    "code": "HI-03",
+    "name": "Product disclosure & Consumer Duty outcomes",
+    "description": "Fair value assessments, product disclosure documents and consumer understanding testing for products reaching retail-adjacent clients under the Consumer Duty.",
+    "owner": "Sofia Almeida",
+    "department": "Hedging & Investment Solutions",
+    "sourcebooks": "Consumer Duty, PROD",
+    "keywords": "Consumer Duty, fair value, disclosure, consumer understanding, retail"
+  },
+  {
+    "code": "FW-01",
+    "name": "SMCR responsibilities mapping",
+    "description": "Maintenance of the management responsibilities map, statements of responsibilities for senior managers, certification regime population and conduct rules training.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "SYSC, SM&CR",
+    "keywords": "SMCR, senior managers, responsibilities map, certification, conduct rules"
+  },
+  {
+    "code": "FW-02",
+    "name": "Financial crime & AML screening",
+    "description": "Customer due diligence, ongoing sanctions and PEP screening, transaction monitoring and SAR reporting across all client relationships.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "SYSC, MLR",
+    "keywords": "AML, sanctions, KYC, screening, transaction monitoring, SAR"
+  },
+  {
+    "code": "FW-03",
+    "name": "Operational resilience & important business services",
+    "description": "Identification of important business services, impact tolerances, scenario testing and self-assessment under FCA operational resilience rules.",
+    "owner": "James O'Connor",
+    "department": "Operations & Settlements",
+    "sourcebooks": "SYSC, FG22/1",
+    "keywords": "operational resilience, important business services, impact tolerance, scenario testing"
+  },
+  {
+    "code": "FW-04",
+    "name": "Outsourcing & third-party risk management",
+    "description": "Due diligence, contractual controls, exit plans and ongoing monitoring for material outsourcing and critical third parties including cloud providers.",
+    "owner": "Ana Petrova",
+    "department": "Technology",
+    "sourcebooks": "SYSC",
+    "keywords": "outsourcing, third party, cloud, exit plan, critical third parties, CTP"
+  },
+  {
+    "code": "FW-05",
+    "name": "Regulatory capital & ICARA process",
+    "description": "MIFIDPRU capital and liquidity calculations, ICARA process including wind-down planning, stress testing and threshold requirement monitoring.",
+    "owner": "Hannah Lau",
+    "department": "Treasury & Client Assets",
+    "sourcebooks": "MIFIDPRU",
+    "keywords": "ICARA, capital, liquidity, wind-down, K-factors, threshold requirements"
+  },
+  {
+    "code": "FW-06",
+    "name": "Settlement & reconciliation controls",
+    "description": "Trade confirmation matching, settlement fails management (including CSDR buy-ins where applicable), nostro and depot reconciliations.",
+    "owner": "James O'Connor",
+    "department": "Operations & Settlements",
+    "sourcebooks": "CSDR, SYSC",
+    "keywords": "settlement, fails, confirmation, reconciliation, nostro, depot, CSDR"
+  },
+  {
+    "code": "FW-07",
+    "name": "Technology change & cyber security management",
+    "description": "Change management for trading systems and the Neon platform, cyber security controls, penetration testing and incident response procedures.",
+    "owner": "Ana Petrova",
+    "department": "Technology",
+    "sourcebooks": "SYSC",
+    "keywords": "change management, cyber, incident response, penetration testing, Neon"
+  }
+]
