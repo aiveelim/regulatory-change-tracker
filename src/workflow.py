@@ -1,4 +1,4 @@
-"""Change lifecycle: status transitions, task management, compliant gating."""
+"""Change lifecycle: status transitions, task management, closed gating."""
 
 from __future__ import annotations
 
@@ -6,16 +6,16 @@ from . import access, db
 
 LEAD_ROLE = "Compliance Lead"
 
-STATUSES = ["new", "triaged", "assessing", "aligning", "remediating", "compliant", "dismissed"]
+STATUSES = ["new", "relevant", "assessing", "reviewing", "in_progress", "closed", "not_applicable"]
 
 ALLOWED_TRANSITIONS: dict[str, list[str]] = {
-    "new": ["triaged", "dismissed"],
-    "triaged": ["assessing", "dismissed"],
-    "assessing": ["aligning", "dismissed"],
-    "aligning": ["remediating", "dismissed"],
-    "remediating": ["compliant"],
-    "compliant": [],
-    "dismissed": ["new"],
+    "new": ["relevant", "not_applicable"],
+    "relevant": ["assessing", "not_applicable"],
+    "assessing": ["reviewing", "not_applicable"],
+    "reviewing": ["in_progress", "not_applicable"],
+    "in_progress": ["closed"],
+    "closed": [],
+    "not_applicable": ["new"],
 }
 
 TASK_STATUSES = ["open", "in_progress", "blocked", "done", "waived"]
@@ -29,7 +29,7 @@ def transition(change_id: str, to_status: str, actor: str, reason: str = "") -> 
     if to_status not in ALLOWED_TRANSITIONS.get(current, []):
         return False, f"Cannot move from '{current}' to '{to_status}'."
 
-    if to_status == "remediating":
+    if to_status == "in_progress":
         proposed = db.q(
             "SELECT count(*) AS n FROM recommendations WHERE change_id = ? AND status = 'proposed'",
             [change_id],
@@ -37,7 +37,7 @@ def transition(change_id: str, to_status: str, actor: str, reason: str = "") -> 
         if proposed > 0:
             return False, f"{proposed} recommendation(s) still awaiting review. Accept or reject them first."
 
-    if to_status == "compliant":
+    if to_status == "closed":
         open_tasks = db.q(
             "SELECT count(*) AS n FROM tasks WHERE change_id = ? AND status NOT IN ('done','waived')",
             [change_id],
@@ -121,5 +121,5 @@ def change_progress(change_id: str) -> dict:
         "tasks_total": total,
         "tasks_closed": closed,
         "proposed_recommendations": proposed_recs,
-        "ready_for_compliant": total > 0 and closed == total,
+        "ready_for_closed": total > 0 and closed == total,
     }

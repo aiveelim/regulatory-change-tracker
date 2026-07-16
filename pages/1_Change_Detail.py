@@ -53,7 +53,7 @@ next_states = workflow.ALLOWED_TRANSITIONS.get(change["status"], [])
 if next_states and can_lifecycle:
     cols = st.columns(len(next_states) + 2)
     for i, ns in enumerate(next_states):
-        if cols[i].button(f"Move to {ns}", key=f"mv_{ns}"):
+        if cols[i].button(f"Move to {status_label(ns)}", key=f"mv_{ns}"):
             ok, msg = workflow.transition(change_id, ns, actor)
             (st.success if ok else st.error)(msg)
             if ok:

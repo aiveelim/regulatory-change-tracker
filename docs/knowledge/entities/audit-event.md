@@ -22,5 +22,5 @@ trail filtered to the change and its child entities.
 | actor | TEXT | user role or system component |
 | entity_type | TEXT | change, task, recommendation, alignment, ... |
 | entity_id | TEXT | subject row |
-| action | TEXT | e.g. status_compliant, control_confirmed, task_done |
+| action | TEXT | e.g. status_closed, control_confirmed, task_done |
 | detail | TEXT | free-text context |

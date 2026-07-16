@@ -23,7 +23,7 @@ entered manually. Deduplicated by content hash.
 | published_at | TIMESTAMP | publication date |
 | raw_text | TEXT | full text used for assessment |
 | content_hash | TEXT | sha256 dedupe key (unique) |
-| status | TEXT | new, triaged, assessing, aligning, remediating, compliant, dismissed |
+| status | TEXT | new, relevant, assessing, reviewing, in_progress, closed, not_applicable |
 | priority | TEXT | low, medium, high (set by assessment) |
 | jurisdiction | TEXT | UK for the PoC |
 | fixture_key | TEXT | links to canned assessment for offline demo |

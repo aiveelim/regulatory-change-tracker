@@ -6,7 +6,7 @@ memberships. It detects regulatory changes across UK and US regulators and the
 exchange notice boards (rule filings and disciplinary notices), assesses their impact
 against an internal control library, routes them to the responsible department and
 compliance team, identifies gaps with recommended process/workflow/tooling updates,
-and tracks remediation through to a fully audited `compliant` state.
+and tracks remediation through to a fully audited `closed` state.
 
 **Stack highlights (a "what's possible" prototype):**
 
@@ -29,7 +29,7 @@ LME · CME · ICE sources
                      departments + gaps + recommendations
                                          │  Compliance Lead accepts
                                          ▼
-                    pre-assigned remediation tasks ──> compliant ✔
+                    pre-assigned remediation tasks ──> closed ✔
 ```
 
 Full diagrams: [technical architecture](docs/architecture-technical.md) ·
@@ -71,10 +71,10 @@ still works offline.
    with Clearing Compliance responsible. Confirm the routing (a notification fires).
 4. **Gaps tab** - three categorized gaps (process/workflow/tooling) with recommendations.
    Accept them: tasks are auto-created, pre-assigned to the department heads.
-5. **Move the change** through `triaged → assessing → aligning → remediating` from the
+5. **Move the change** through `relevant → assessing → reviewing → in_progress` from the
    header buttons (gates enforce recommendation review first).
 6. **Remediation board** - progress the tasks to done.
-7. Back on the change: **move to `compliant`** and show the full audit trail.
+7. Back on the change: **move to `closed`** and show the full audit trail.
 8. **Gap register** - firm-wide gaps filterable by department/category/severity.
 9. Sidebar shows LLM calls and token spend - Tier 1 gating keeps it near zero.
 
@@ -101,7 +101,7 @@ src/
   matching.py           Tier 1: Model2Vec + DuckDB cosine ranking + rule boosts
   assessment.py         Tier 2: Pydantic AI agent + fixture fallback
   alignment.py          department routing, gaps, recommendation lifecycle
-  workflow.py           lifecycle transitions, tasks, audit, compliant gating
+  workflow.py           lifecycle transitions, tasks, audit, closed gating
 data/fixtures/          departments, controls, sources, demo changes, canned assessments
 docs/
   architecture-*.md     technical + functional architecture (Mermaid)

@@ -49,7 +49,7 @@ MANUAL_ASSESSMENT_HOURS = 4        # to hand-draft impact: controls, gaps, routi
 EST_LLM_COST_PER_1K_TOKENS = 0.01  # GBP, blended prompt+completion estimate
 
 changes = db.q("SELECT * FROM changes")
-active = [c for c in changes if c["status"] not in ("compliant", "dismissed")]
+active = [c for c in changes if c["status"] not in ("closed", "not_applicable")]
 gaps = db.q(
     """SELECT g.*, ch.title AS change_title, d.name AS department
        FROM gaps g JOIN changes ch ON ch.id = g.change_id
@@ -203,15 +203,15 @@ rollup = db.q(
     """
 )
 active_rollup = sorted(
-    (c for c in rollup if c["status"] not in ("compliant", "dismissed")),
+    (c for c in rollup if c["status"] not in ("closed", "not_applicable")),
     key=lambda c: (SEV_ORDER.get(c["priority"], 4), c["title"]),
 )
 
 # ---- Chief Compliance Officer ---------------------------------------------------
 if lens == "Chief Compliance Officer":
-    total_non_dismissed = [c for c in changes if c["status"] != "dismissed"]
-    compliant = [c for c in changes if c["status"] == "compliant"]
-    readiness = round(100 * len(compliant) / len(total_non_dismissed)) if total_non_dismissed else 100
+    applicable = [c for c in changes if c["status"] != "not_applicable"]
+    closed_changes = [c for c in changes if c["status"] == "closed"]
+    readiness = round(100 * len(closed_changes) / len(applicable)) if applicable else 100
     critical_active = [c for c in active if c["priority"] == "critical"]
     high_critical = [c for c in active if c["priority"] in ("high", "critical")]
     top_risks = [c for c in active_rollup if c["priority"] in ("high", "critical")]
@@ -254,11 +254,11 @@ if lens == "Chief Compliance Officer":
     # 3. The numbers behind the verdict.
     st.markdown("#### Posture at a glance")
     kpi_row([
-        ("Active regulatory changes", len(active), "Everything not yet compliant or dismissed"),
+        ("Active regulatory changes", len(active), "Everything not yet closed or marked not applicable"),
         ("High / critical", len(high_critical), "Active changes rated high or critical"),
         ("Open gaps", len(open_gaps), "Compliance gaps not yet remediated"),
         ("Overdue tasks", len(overdue), "Remediation tasks past their due date"),
-        ("Compliance readiness", f"{readiness}%", "Changes closed out as compliant vs all non-dismissed"),
+        ("Compliance readiness", f"{readiness}%", "Changes closed vs all applicable changes"),
     ])
 
     st.markdown("#### Where the risk is concentrating")
@@ -322,7 +322,7 @@ remediation - while shrinking the risk of a relevant change being missed.
     with st.expander("📈 Explore the underlying data"):
         c1, c2 = st.columns(2)
         with c1:
-            status_counts = pd.Series([c["status"] for c in changes]).value_counts()
+            status_counts = pd.Series([status_label(c["status"]) for c in changes]).value_counts()
             st.markdown("**Regulatory change pipeline**")
             st.bar_chart(status_counts)
         with c2:
@@ -483,7 +483,7 @@ elif lens == "Head of Compliance":
     kpi_row([
         ("Untriaged changes", len(stuck_new), "Changes still sitting in the inbox as 'new'"),
         ("Blocked at review gate", len(blocked_gate),
-         "Changes that cannot move to remediating until recommendations are reviewed"),
+         "Changes that cannot move to In Progress until recommendations are reviewed"),
         ("Recommendations awaiting review", len(proposed_recs), None),
         ("Overdue tasks", len(overdue), None),
     ])

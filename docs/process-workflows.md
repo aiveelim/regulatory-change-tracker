@@ -5,23 +5,23 @@
 ```mermaid
 stateDiagram-v2
   [*] --> new: detected or entered
-  new --> triaged: Compliance Lead triage
-  new --> dismissed: not applicable
-  triaged --> assessing: run assessment
-  triaged --> dismissed
-  assessing --> aligning: assessment reviewed
-  assessing --> dismissed
-  aligning --> remediating: all recommendations reviewed and tasks created
-  aligning --> dismissed
-  remediating --> compliant: all tasks done or waived
-  dismissed --> new: reopen
-  compliant --> [*]
+  new --> relevant: Compliance Lead triage
+  new --> not_applicable: not applicable
+  relevant --> assessing: run assessment
+  relevant --> not_applicable
+  assessing --> reviewing: assessment reviewed
+  assessing --> not_applicable
+  reviewing --> in_progress: all recommendations reviewed and tasks created
+  reviewing --> not_applicable
+  in_progress --> closed: all tasks done or waived
+  not_applicable --> new: reopen
+  closed --> [*]
 ```
 
 Gates enforced by the app:
 
-- `aligning -> remediating` is blocked while any recommendation is still `proposed`.
-- `remediating -> compliant` is blocked while any task is not `done` or `waived`.
+- `reviewing -> in_progress` is blocked while any recommendation is still `proposed`.
+- `in_progress -> closed` is blocked while any task is not `done` or `waived`.
 
 ## Triage, assessment and alignment swimlane
 

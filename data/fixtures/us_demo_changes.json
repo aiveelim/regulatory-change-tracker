@@ -10,7 +10,7 @@
     "category": "rule_filing",
     "raw_text": "The Commodity Futures Trading Commission is adopting amendments to its margin requirements for uncleared swaps for swap dealers and major swap participants for which there is no prudential regulator. Key changes include: (1) a revised minimum transfer amount of $500,000 for initial and variation margin combined, with a separate $50,000 minimum transfer amount permitted for separately managed accounts; (2) amended haircut schedules for eligible collateral including money market funds; (3) codified relief permitting the use of standard industry documentation for margin calculation dispute resolution; and (4) clarified timing requirements for the collection and posting of variation margin for swaps with counterparties in different time zones. Swap dealers must update margin policies, collateral schedules, custodial arrangements and counterparty documentation. Compliance date is 1 April 2027.",
     "demo": {
-      "status": "aligning",
+      "status": "reviewing",
       "reason": "Demo: US rule filing in department alignment"
     }
   },
@@ -25,7 +25,7 @@
     "category": "notice",
     "raw_text": "NFA Notice to Members I-26-18. NFA's Board has approved amendments to the Interpretive Notice to NFA Compliance Rule 2-9 regarding supervision of branch offices and guaranteed IBs. Effective 1 December 2026, Members must: (1) perform and document risk-based annual inspections of each branch office, with on-site inspections required at least every three years; (2) maintain written supervisory procedures addressing remote associated persons including trade approval, communications capture and annual attestations; (3) ensure branch office managers hold appropriate principal registrations; and (4) retain inspection workpapers for five years. FCM and IB Members should review their supervisory frameworks, inspection calendars and written supervisory procedures for conformity. Members with acquired branch networks should pay particular attention to harmonising legacy supervision programs.",
     "demo": {
-      "status": "triaged",
+      "status": "relevant",
       "reason": "Demo: accepted as relevant, awaiting assessment"
     }
   },
@@ -40,7 +40,7 @@
     "category": "disciplinary",
     "raw_text": "Ref: 26/201. Classification: Disciplinary. This Notice records a settlement between the London Metal Exchange and a Category 2 Member, which includes a financial penalty of £180,000. Following an investigation, the LME found that the Member submitted inaccurate Commodity Position Reports (CPRs) on multiple occasions and failed to organise and control its affairs in a responsible and effective manner with appropriate and adequate risk management systems, in breach of Regulation 12.6(c) of Part 2 and Regulation 5.7.4 of Part 3 of the LME Rulebook and the Position Management Notice. Members are reminded that they must have adequate systems and controls to submit accurate and timely position reports, including for client positions carried on an omnibus basis, and should review reconciliation controls between front office systems and CPR submissions.",
     "demo": {
-      "status": "dismissed",
+      "status": "not_applicable",
       "reason": "Demo: third-party member disciplinary — monitor for read-across only, no firm action required"
     }
   },
@@ -55,7 +55,7 @@
     "category": "rule_filing",
     "raw_text": "Market Regulation Advisory Notice RA2609-5, effective 1 September 2026, supersedes RA2402-5 and answers frequently asked questions on CME, CBOT, NYMEX and COMEX Rule 575 (Disruptive Practices Prohibited). The updated guidance: (1) describes order messaging patterns in implied-eligible spread markets that may evidence intent to cancel before execution; (2) clarifies that clearing members providing direct access must have pre- and post-trade surveillance reasonably designed to detect disruptive messaging by their clients, and may be held responsible for failure to supervise; (3) reiterates that flipping activity and quote stuffing may violate Rule 575 irrespective of profit; and (4) sets out record retention expectations for order intent evidence. Firms handling client flow or trading as principal on CME Group markets should recalibrate surveillance scenarios and refresh trader training against the revised guidance.",
     "demo": {
-      "status": "remediating",
+      "status": "in_progress",
       "reason": "Demo: US exchange remediation showing done and waived tasks alongside open work",
       "task_statuses": ["open", "done", "waived"]
     }

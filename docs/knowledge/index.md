@@ -13,7 +13,7 @@ This bundle catalogues the knowledge behind the Regulatory Change Tracker proof 
 concept: an automated pipeline that detects regulatory changes from the UK FCA, the
 US CFTC and NFA, and the LME/CME/ICE exchanges (rule filings and disciplinary
 notices), assesses their impact on the firm's control library, aligns them to
-responsible departments, identifies gaps and tracks remediation to a compliant state.
+responsible departments, identifies gaps and tracks remediation to a closed state.
 
 ## Processes
 
@@ -52,7 +52,7 @@ responsible departments, identifies gaps and tracks remediation to a compliant s
 - [Open changes](metrics/open-changes.md)
 - [Open gaps by department and category](metrics/open-gaps.md)
 - [Recommendation acceptance rate](metrics/recommendation-acceptance-rate.md)
-- [Mean time to compliant](metrics/mean-time-to-compliant.md)
+- [Mean time to closed](metrics/mean-time-to-closed.md)
 - [LLM token spend](metrics/llm-token-spend.md)
 
 ## Sources

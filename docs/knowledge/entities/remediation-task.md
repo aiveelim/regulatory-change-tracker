@@ -27,5 +27,5 @@ to the aligned [department's](department.md) head) or manually for ad hoc work.
 | waive_reason | TEXT | required when waived |
 | evidence | TEXT | completion evidence notes |
 
-All open tasks must be `done` or `waived` before the parent change can reach `compliant` -
+All open tasks must be `done` or `waived` before the parent change can reach `closed` -
 see [remediation](../processes/remediation.md).

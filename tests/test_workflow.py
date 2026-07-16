@@ -53,61 +53,61 @@ def gap_status(gap_id: str) -> str:
 
 def test_happy_path_transitions(seeded_db):
     cid = make_change()
-    for target in ("triaged", "assessing", "aligning", "remediating", "compliant"):
+    for target in ("relevant", "assessing", "reviewing", "in_progress", "closed"):
         ok, msg = workflow.transition(cid, target, LEAD)
         assert ok, msg
-    assert change_status(cid) == "compliant"
+    assert change_status(cid) == "closed"
 
 
 def test_invalid_transition_blocked(seeded_db):
     cid = make_change()
-    ok, _ = workflow.transition(cid, "compliant", LEAD)
+    ok, _ = workflow.transition(cid, "closed", LEAD)
     assert not ok
     assert change_status(cid) == "new"
 
 
 def test_transition_requires_lead(seeded_db):
     cid = make_change()
-    ok, msg = workflow.transition(cid, "triaged", OWNER)
+    ok, msg = workflow.transition(cid, "relevant", OWNER)
     assert not ok
     assert "Compliance Lead" in msg
     assert change_status(cid) == "new"
 
 
-def test_dismissed_can_reopen(seeded_db):
+def test_not_applicable_can_reopen(seeded_db):
     cid = make_change()
-    assert workflow.transition(cid, "dismissed", LEAD)[0]
+    assert workflow.transition(cid, "not_applicable", LEAD)[0]
     assert workflow.transition(cid, "new", LEAD)[0]
 
 
-def test_remediating_gate_blocks_on_proposed_recommendations(seeded_db):
+def test_in_progress_gate_blocks_on_proposed_recommendations(seeded_db):
     cid = make_change()
-    for target in ("triaged", "assessing", "aligning"):
+    for target in ("relevant", "assessing", "reviewing"):
         workflow.transition(cid, target, LEAD)
     gap_id = make_gap(cid)
     rec_id = make_rec(gap_id, cid)
 
-    ok, msg = workflow.transition(cid, "remediating", LEAD)
+    ok, msg = workflow.transition(cid, "in_progress", LEAD)
     assert not ok
     assert "recommendation" in msg
 
     alignment.reject_recommendation(rec_id, "not applicable", LEAD)
-    ok, msg = workflow.transition(cid, "remediating", LEAD)
+    ok, msg = workflow.transition(cid, "in_progress", LEAD)
     assert ok, msg
 
 
-def test_compliant_gate_blocks_on_open_tasks(seeded_db):
+def test_closed_gate_blocks_on_open_tasks(seeded_db):
     cid = make_change()
-    for target in ("triaged", "assessing", "aligning", "remediating"):
+    for target in ("relevant", "assessing", "reviewing", "in_progress"):
         workflow.transition(cid, target, LEAD)
     task_id = make_task(cid)
 
-    ok, msg = workflow.transition(cid, "compliant", LEAD)
+    ok, msg = workflow.transition(cid, "closed", LEAD)
     assert not ok
     assert "task" in msg
 
     workflow.set_task_status(task_id, "done", OWNER)
-    ok, msg = workflow.transition(cid, "compliant", LEAD)
+    ok, msg = workflow.transition(cid, "closed", LEAD)
     assert ok, msg
 
 

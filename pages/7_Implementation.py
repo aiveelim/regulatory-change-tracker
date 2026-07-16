@@ -269,7 +269,7 @@ with tab_data:
   links to its gap, which links to the regulatory change - and `required_changes`
   records what the regulation forces, with rule references and deadlines.
 - **`audit_events` is append-only** and written by every state-changing function,
-  which is what makes the "fully audited compliant state" claim honest.
+  which is what makes the "fully audited closed state" claim honest.
 - **Idempotent seeding + `CREATE TABLE IF NOT EXISTS`** means schema additions
   (like `required_changes`) apply to existing databases with no migration step -
   acceptable for a PoC, replaced by real migrations in production.

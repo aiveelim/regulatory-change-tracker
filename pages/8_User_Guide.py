@@ -32,7 +32,7 @@ change walks it through a fixed lifecycle until the firm is demonstrably complia
 2. **Humans decide** - the **Compliance Lead** confirms or rejects everything the AI
    proposes, and accepted recommendations become **remediation tasks**.
 3. **Owners deliver** - **Control Owners** work the tasks to done; once every task is
-   done or waived, the change is marked **compliant**.
+   done or waived, the change is marked **closed**.
 
 Nothing the AI produces is binding, and every decision is written to an append-only
 audit trail.
@@ -49,15 +49,18 @@ digraph lifecycle {
     node [shape=box, style="rounded,filled", fillcolor="#eef3fb", fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
-    new -> triaged -> assessing -> aligning -> remediating -> compliant;
-    new -> dismissed [style=dashed];
-    triaged -> dismissed [style=dashed];
-    assessing -> dismissed [style=dashed];
-    aligning -> dismissed [style=dashed];
-    dismissed -> new [label="reopen", style=dashed];
+    new -> relevant -> assessing -> reviewing -> in_progress -> closed;
+    new -> not_applicable [style=dashed];
+    relevant -> not_applicable [style=dashed];
+    assessing -> not_applicable [style=dashed];
+    reviewing -> not_applicable [style=dashed];
+    not_applicable -> new [label="reopen", style=dashed];
 
-    compliant [fillcolor="#e8f5e9"];
-    dismissed [fillcolor="#f8e0e0"];
+    in_progress [label="in progress"];
+    not_applicable [label="not applicable"];
+
+    closed [fillcolor="#e8f5e9"];
+    not_applicable [fillcolor="#f8e0e0"];
 }
 """
     )
@@ -67,23 +70,23 @@ with col_stages:
         """
 | Stage | What happens here | Exit criteria |
 | --- | --- | --- |
-| 🆕 **New** | Change detected by polling (or added manually) and Tier 1-scored | Lead judges it plausibly relevant → *triaged*, or not applicable → *dismissed* |
-| 📋 **Triaged** | Accepted as relevant; awaiting assessment | Assessment work begins → *assessing* |
-| 🔎 **Assessing** | Tier 1/Tier 2 run; proposed control links confirmed or rejected | Control picture is settled → *aligning* |
-| 🧭 **Aligning** | Department routing confirmed; gaps and recommendations reviewed | **Gate:** every recommendation accepted, edited or rejected → *remediating* |
-| 🛠️ **Remediating** | Tasks (from accepted recommendations + ad-hoc) are worked | **Gate:** every task *done* or *waived* → *compliant* |
-| ✅ **Compliant** | Change closed with full audit trail | Terminal |
-| 🚫 **Dismissed** | Not applicable to the firm | Can be reopened to *new* if circumstances change |
+| 🆕 **New** | Change detected by polling (or added manually) and Tier 1-scored | Lead judges it plausibly relevant → *Relevant*, or not applicable → *Not Applicable* |
+| 📋 **Relevant** | Accepted as relevant; awaiting assessment | Assessment work begins → *Assessing* |
+| 🔎 **Assessing** | Tier 1/Tier 2 run; proposed control links confirmed or rejected | Control picture is settled → *Reviewing* |
+| 🧭 **Reviewing** | Department routing confirmed; gaps and recommendations reviewed | **Gate:** every recommendation accepted, edited or rejected → *In Progress* |
+| 🛠️ **In Progress** | Tasks (from accepted recommendations + ad-hoc) are worked | **Gate:** every task *done* or *waived* → *Closed* |
+| ✅ **Closed** | Change closed with full audit trail | Terminal |
+| 🚫 **Not Applicable** | Not applicable to the firm | Can be reopened to *New* if circumstances change |
 """
     )
 
 st.info(
-    "**The two gates to remember:** a change cannot move to *remediating* while any "
-    "recommendation is still `proposed`, and cannot move to *compliant* while any task "
+    "**The two gates to remember:** a change cannot move to *In Progress* while any "
+    "recommendation is still `proposed`, and cannot move to *Closed* while any task "
     "is not `done` or `waived`. If a lifecycle button refuses, one of these gates is "
     "the reason - the error message tells you how many items are outstanding.\n\n"
     "**Demo tip:** a fresh database ships with pre-canned examples already parked in "
-    "every stage (including dismissed), with mixed task lanes and recommendation "
+    "every stage (including Not Applicable), with mixed task lanes and recommendation "
     "decisions so the inbox, gap register, remediation board and dashboard are "
     "populated. Use **Sources → Reset database** to restore them."
 )
@@ -132,7 +135,7 @@ with tab_lead:
 **Your first 10 minutes**
 1. Set *Signed in as* to **Compliance Lead** in the sidebar.
 2. Open the **Inbox** and filter status to `new` - this is your triage queue.
-3. Open one change, read the *Source* tab, and click **Move to triaged** (or **dismissed**).
+3. Open one change, read the *Source* tab, and click **Move to Relevant** (or **Not Applicable**).
 4. On the *Assessment* tab, run **Tier 2** and confirm/reject the proposed control links.
 5. On the *Gaps & recommendations* tab, **✔ Accept** one recommendation - watch a
    pre-assigned task appear on the *Tasks* tab. That's the whole job in miniature.
@@ -153,21 +156,21 @@ with tab_lead:
 """
         )
 
-    with st.expander("Step 2 - Triage a change (new → triaged / dismissed)"):
+    with st.expander("Step 2 - Triage a change (new → Relevant / Not Applicable)"):
         st.markdown(
             """
 - Open the change to reach **Change Detail** and read the *Source* tab (summary and
   full text).
 - Use the lifecycle buttons at the top:
-  - **Move to triaged** if the change plausibly applies to the firm.
-  - **Move to dismissed** if it does not. Dismissed is not final - a dismissed change
-    can be reopened to *new* later.
+  - **Move to Relevant** if the change plausibly applies to the firm.
+  - **Move to Not Applicable** if it does not. Not Applicable is not final - such a
+    change can be reopened to *New* later.
 - Triage is a relevance judgement, not an impact assessment - err on the side of
-  triaging and let the assessment settle the question.
+  marking relevant and let the assessment settle the question.
 """
         )
 
-    with st.expander("Step 3 - Run and review the assessment (triaged → assessing)"):
+    with st.expander("Step 3 - Run and review the assessment (Relevant → Assessing)"):
         st.markdown(
             """
 - On the *Assessment* tab:
@@ -179,12 +182,12 @@ with tab_lead:
     Without an API key it falls back to curated fixtures, so the flow always works.
 - Review the **linked controls**: **✔ Confirm** the ones that genuinely relate,
   **✖ Reject** the noise. Every decision is audited.
-- **Move to assessing** while this review is in progress, then onward once the
+- **Move to Assessing** while this review is in progress, then onward once the
   control picture is settled.
 """
         )
 
-    with st.expander("Step 4 - Confirm department routing (assessing → aligning)"):
+    with st.expander("Step 4 - Confirm department routing (Assessing → Reviewing)"):
         st.markdown(
             """
 - On the *Departments* tab, Tier 2 usually pre-routes; otherwise click
@@ -196,7 +199,7 @@ with tab_lead:
 """
         )
 
-    with st.expander("Step 5 - Review gaps and recommendations (the aligning gate)"):
+    with st.expander("Step 5 - Review gaps and recommendations (the Reviewing gate)"):
         st.markdown(
             """
 - On the *Gaps & recommendations* tab, each gap states what the regulation
@@ -209,12 +212,12 @@ with tab_lead:
   - **✏️ Edit** - adjust the wording or the effort estimate (small / medium / large)
     before accepting.
   - **✖ Reject** - a written reason is mandatory and recorded in the audit trail.
-- **This is the gate:** the change cannot move to *remediating* while any
+- **This is the gate:** the change cannot move to *In Progress* while any
   recommendation is still `proposed`.
 """
         )
 
-    with st.expander("Step 6 - Drive remediation to compliant"):
+    with st.expander("Step 6 - Drive remediation to Closed"):
         st.markdown(
             """
 - Track work on the change's *Tasks* tab, or firm-wide on the **Remediation Board**.
@@ -223,7 +226,7 @@ with tab_lead:
 - **Waiving** a task is done with the **🏳️ Waive** button on the change's *Tasks*
   tab - Compliance Lead only, with a mandatory documented reason (both enforced).
   The Remediation Board deliberately offers no waive move.
-- Once every task is `done` or `waived`, click **Move to compliant**. The change
+- Once every task is `done` or `waived`, click **Move to Closed**. The change
   closes with its complete history on the *Audit trail* tab.
 """
         )
@@ -289,15 +292,15 @@ with tab_owner:
 - When the work is complete and evidence is recorded, move to **done**. Completing
   the last task on a gap closes that gap automatically.
 - Every move you make is written to the audit trail with your role, the action and a
-  timestamp. Closing tasks is what ultimately lets the change reach *compliant*.
+  timestamp. Closing tasks is what ultimately lets the change reach *Closed*.
 """
         )
 
     with st.expander("What you cannot do (by design)"):
         st.markdown(
             """
-- **Lifecycle transitions** on the change (triage, dismiss, move to compliant) are
-  Compliance Lead actions - the buttons only render for that role.
+- **Lifecycle transitions** on the change (triage, mark not applicable, move to
+  Closed) are Compliance Lead actions - the buttons only render for that role.
 - **Accepting, editing or rejecting recommendations** is a Compliance Lead decision.
 - **Waiving** a task requires the Compliance Lead role and a documented reason -
   both are enforced by the app. If you believe a task should be waived, raise it
@@ -514,7 +517,7 @@ Automated tests run across every record and each returns **PASS** or **EXCEPTION
 | Severity | Finding |
 | --- | --- |
 | 🔴 high | Changes progressed beyond *new* with **no impact assessment** on file |
-| 🔴 high | A change marked **compliant while gaps/tasks are still open** (gating-integrity breach) |
+| 🔴 high | A change marked **closed while gaps/tasks are still open** (gating-integrity breach) |
 | 🟠 medium | **Open gaps with no remediation** in flight (no recommendation and no task) |
 | 🟠 medium | Tasks closed **done without evidence** |
 | 🟠 medium | Tasks **waived without a reason** |
@@ -533,7 +536,7 @@ Expand any finding with exceptions to list the affected records and jump to each
 - For each sampled change it shows whether it was **assessed**, how many **gaps** and
   **tasks** it has (and how many tasks are closed), the count of **audit events**, and a
   **pass / exception** result covering: no assessment, closure not fully evidenced, and
-  compliant-with-open-items.
+  closed-with-open-items.
 - Click a change to open its full working papers (Source, Assessment, Gaps, Tasks and Audit
   trail tabs).
 """
@@ -743,11 +746,11 @@ with st.expander("🛟 Troubleshooting & FAQ"):
 Your *Signed in as* persona in the sidebar is **Control Owner**. Switch to
 **Compliance Lead** - decision controls only render for that role.
 
-**"Cannot move to remediating - N recommendation(s) still awaiting review."**
+**"Cannot move to In Progress - N recommendation(s) still awaiting review."**
 That's the review gate. Open the *Gaps & recommendations* tab and accept, edit or
 reject every recommendation still marked `proposed`.
 
-**"Cannot move to compliant - N task(s) still open."**
+**"Cannot move to Closed - N task(s) still open."**
 That's the completion gate. Every task on the change must be `done` or `waived`
 (waiving needs a reason). Check the *Tasks* tab or the Remediation Board.
 
@@ -760,8 +763,8 @@ Feeds auto-poll at most every 30 minutes - use **🔄 Poll sources now** on the
 Sources page to force a fetch. Re-polls never duplicate items (content-hash dedupe).
 If it's still missing, add it with **➕ Add change manually** on the Inbox.
 
-**I dismissed a change by mistake.**
-Dismissed isn't final: open the change and move it back to *new* (Compliance Lead).
+**I marked a change Not Applicable by mistake.**
+Not Applicable isn't final: open the change and move it back to *New* (Compliance Lead).
 
 **Why did a task appear assigned to me?**
 The Compliance Lead accepted a recommendation on a change routed to your

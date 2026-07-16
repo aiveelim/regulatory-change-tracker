@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS changes (
     published_at TIMESTAMP,
     raw_text TEXT,
     content_hash TEXT UNIQUE,
-    status TEXT NOT NULL DEFAULT 'new', -- new|triaged|assessing|aligning|remediating|compliant|dismissed
+    status TEXT NOT NULL DEFAULT 'new', -- new|relevant|assessing|reviewing|in_progress|closed|not_applicable
     priority TEXT,                      -- low|medium|high|critical
     jurisdiction TEXT DEFAULT 'UK',     -- UK | US
     category TEXT,                      -- rule_filing | disciplinary | notice | news

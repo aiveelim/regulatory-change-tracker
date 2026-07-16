@@ -9,12 +9,12 @@ from . import access, db, ingestion, matching
 SEVERITY_COLORS = {"low": "🟢", "medium": "🟡", "high": "🟠", "critical": "🔴", None: "⚪"}
 STATUS_LABELS = {
     "new": "🆕 New",
-    "triaged": "📋 Triaged",
+    "relevant": "📋 Relevant",
     "assessing": "🔎 Assessing",
-    "aligning": "🧭 Aligning",
-    "remediating": "🛠️ Remediating",
-    "compliant": "✅ Compliant",
-    "dismissed": "🚫 Dismissed",
+    "reviewing": "🧭 Reviewing",
+    "in_progress": "🛠️ In Progress",
+    "closed": "✅ Closed",
+    "not_applicable": "🚫 Not Applicable",
 }
 
 

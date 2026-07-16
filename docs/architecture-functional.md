@@ -4,7 +4,7 @@
 
 | Actor | Responsibility |
 | --- | --- |
-| Compliance Lead | Triages changes, confirms control links and department routing, reviews gaps, accepts/rejects recommendations, drives the lifecycle to compliant |
+| Compliance Lead | Triages changes, confirms control links and department routing, reviews gaps, accepts/rejects recommendations, drives the lifecycle to closed |
 | Control Owner | Works remediation tasks assigned to them, records evidence, updates task status |
 | Compliance Team Manager | Supervises a compliance team: reviews team roster and per-person workload, runs a random quality-assurance sample of completed work, and clears overdue/blocked tasks and pending decisions (read-only oversight) |
 | Internal Auditor | Independent third-line assurance: exception testing, random sample-based vouching of changes and review of the audit trail (strictly read-only) |

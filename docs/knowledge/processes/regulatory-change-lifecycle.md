@@ -1,15 +1,15 @@
 ---
 type: process
 title: Regulatory change lifecycle
-description: End-to-end lifecycle of a detected regulatory change from ingestion to compliant closure.
+description: End-to-end lifecycle of a detected regulatory change from ingestion to closed.
 tags: [lifecycle, workflow, compliance]
 timestamp: 2026-07-10
 ---
 
 # Regulatory change lifecycle
 
-Statuses: `new` -> `triaged` -> `assessing` -> `aligning` -> `remediating` -> `compliant`,
-with `dismissed` for non-applicable items.
+Statuses: `new` -> `relevant` -> `assessing` -> `reviewing` -> `in_progress` -> `closed`,
+with `not_applicable` for non-applicable items.
 
 ## Stages
 
@@ -24,12 +24,12 @@ with `dismissed` for non-applicable items.
 5. **[Gap analysis](gap-analysis.md)** - discrete [gap items](../entities/gap-item.md) with
    [recommendations](../entities/recommendation.md).
 6. **[Remediation](remediation.md)** - accepted recommendations become
-   [tasks](../entities/remediation-task.md); the change reaches `compliant` only when all
+   [tasks](../entities/remediation-task.md); the change reaches `closed` only when all
    tasks are done or waived.
 
 ## Gates
 
-- A change cannot enter `remediating` while any recommendation is still proposed.
-- A change cannot be `compliant` while any task is open, in progress or blocked.
+- A change cannot enter `in_progress` while any recommendation is still proposed.
+- A change cannot be `closed` while any task is open, in progress or blocked.
 
 Diagrams: see the [process workflow diagrams](../../process-workflows.md).

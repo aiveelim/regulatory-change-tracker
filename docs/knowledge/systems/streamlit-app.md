@@ -32,8 +32,8 @@ the entrypoint. Each page still calls `bootstrap()` / `sidebar()` itself.
   *View as* lenses), a dedicated Team manager page (team roster, workload and a
   random quality-assurance sample of completed work) and an Internal audit page
   (independent exception testing, sample-based vouching and the full audit trail).
-- Workflow gates (recommendation review before remediating; all tasks closed before
-  compliant) are enforced in `src/workflow.py`.
+- Workflow gates (recommendation review before in progress; all tasks closed before
+  closed) are enforced in `src/workflow.py`.
 
 See the [technical architecture diagram](../../architecture-technical.md) and the
 [functional architecture](../../architecture-functional.md).

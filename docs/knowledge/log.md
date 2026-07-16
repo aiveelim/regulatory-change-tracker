@@ -24,7 +24,7 @@ timestamp: 2026-07-10
   listing APIs (GET/POST, embedded-HTML items) and page monitors, with
   jurisdiction/category metadata and per-item disciplinary detection.
 - Pre-canned demo fixtures now advance into every lifecycle stage (`new` through
-  `compliant` plus `dismissed`) with representative permutations of task status,
+  `closed` plus `not_applicable`) with representative permutations of task status,
   recommendation review state, control-link decisions, priority/severity and
   UK/US jurisdiction.
 
@@ -32,4 +32,4 @@ timestamp: 2026-07-10
 
 - Initial bundle created alongside the Regulatory Change Tracker PoC.
 - Added process, entity, system, metric and source concepts covering the full
-  detect -> assess -> align -> gap -> remediate -> compliant pipeline.
+  detect -> assess -> align -> gap -> remediate -> closed pipeline.

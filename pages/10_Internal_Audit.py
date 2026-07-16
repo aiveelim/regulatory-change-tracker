@@ -55,7 +55,7 @@ for e in audit_events:
 # ---- Exception testing over the whole population -------------------------------
 # Each finding is a control-operation exception an auditor would raise. Kept as a
 # list of (severity, title, rows, explain) so we can both headline and drill in.
-BEYOND_NEW = {"triaged", "assessing", "aligning", "remediating", "compliant"}
+BEYOND_NEW = {"relevant", "assessing", "reviewing", "in_progress", "closed"}
 
 unassessed = [
     c for c in changes
@@ -74,10 +74,10 @@ rejected_no_reason = [
 ]
 # Reliance on AI without a human in the loop: Tier 2 / fixture assessments never edited.
 ai_unreviewed = [a for a in assessments if a["tier"] in ("tier2", "fixture") and not a["human_edited"]]
-# Gating integrity: a change should never be 'compliant' with open gaps/tasks.
-compliant_with_open = [
+# Gating integrity: a change should never be 'closed' with open gaps/tasks.
+closed_with_open = [
     c for c in changes
-    if c["status"] == "compliant"
+    if c["status"] == "closed"
     and (
         any(g["status"] == "open" for g in gaps_by_change.get(c["id"], []))
         or any(t["status"] not in ("done", "waived") for t in tasks_by_change.get(c["id"], []))
@@ -87,7 +87,7 @@ compliant_with_open = [
 findings = [
     ("high", "Changes progressed without an impact assessment", unassessed,
      "Changes moved beyond 'new' but have no assessment on file - the impact step was skipped or not recorded."),
-    ("high", "Change marked compliant with open gaps/tasks", compliant_with_open,
+    ("high", "Change marked closed with open gaps/tasks", closed_with_open,
      "Sign-off gating should prevent this; any hit is a control-integrity exception to investigate."),
     ("medium", "Open gaps with no remediation in flight", open_gaps_no_remediation,
      "Gaps left open with neither a recommendation nor a task - remediation completeness gap."),
@@ -202,11 +202,11 @@ else:
             exceptions.append("no assessment")
         if closed and len(evidenced) < len(closed):
             exceptions.append("closure not fully evidenced")
-        if c["status"] == "compliant" and (
+        if c["status"] == "closed" and (
             any(g["status"] == "open" for g in c_gaps)
             or any(t["status"] not in ("done", "waived") for t in c_tasks)
         ):
-            exceptions.append("compliant with open items")
+            exceptions.append("closed with open items")
         test_rows.append({
             "Change": c["title"][:70],
             "Status": status_label(c["status"]),

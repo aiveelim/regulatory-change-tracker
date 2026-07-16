@@ -65,12 +65,12 @@ def test_demo_fixtures_cover_every_lifecycle_stage(seeded_db):
     statuses = {r["status"] for r in db.q("SELECT DISTINCT status FROM changes")}
     assert statuses == {
         "new",
-        "triaged",
+        "relevant",
         "assessing",
-        "aligning",
-        "remediating",
-        "compliant",
-        "dismissed",
+        "reviewing",
+        "in_progress",
+        "closed",
+        "not_applicable",
     }
 
 

@@ -1,8 +1,8 @@
 ---
 type: process
 title: Remediation
-description: Working accepted recommendations as tasks through to done or waived, gating the change to compliant.
-tags: [remediation, tasks, compliant]
+description: Working accepted recommendations as tasks through to done or waived, gating the change to closed.
+tags: [remediation, tasks, closed]
 timestamp: 2026-07-10
 ---
 
@@ -17,6 +17,6 @@ recorded reason. Completing a task closes its originating
 [gap](../entities/gap-item.md); evidence notes are stored on the task.
 
 The parent [regulatory change](../entities/regulatory-change.md) can only move to
-`compliant` when every task is `done` or `waived` - enforced by the
+`closed` when every task is `done` or `waived` - enforced by the
 [Streamlit application](../systems/streamlit-app.md) and visible in the
-[mean time to compliant metric](../metrics/mean-time-to-compliant.md).
+[mean time to closed metric](../metrics/mean-time-to-closed.md).

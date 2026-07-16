@@ -15,7 +15,7 @@ with a Tier 1 relevance score and heuristic priority from the
 The Compliance Lead:
 
 - opens the change and reviews the source text and Tier 1 candidate controls;
-- moves applicable changes to `triaged` and onwards to `assessing`;
+- moves applicable changes to `relevant` and onwards to `assessing`;
 - dismisses non-applicable changes with the reason recorded as an
   [audit event](../entities/audit-event.md).
 

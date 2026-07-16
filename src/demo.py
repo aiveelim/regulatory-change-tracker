@@ -3,9 +3,9 @@
 Fixture items may include a `demo` object:
 
     {
-      "status": "remediating",          # target lifecycle stage
-      "reason": "...",                  # dismiss / transition reason
-      "reject_recommendations": 1,      # leave that many as rejected (aligning+)
+      "status": "in_progress",          # target lifecycle stage
+      "reason": "...",                  # not-applicable / transition reason
+      "reject_recommendations": 1,      # leave that many as rejected (reviewing+)
       "reject_controls": 1,             # reject that many suggested control links
       "task_statuses": ["open", "done"] # applied in task creation order
     }
@@ -30,14 +30,14 @@ def advance_demo_change(change_id: str, demo: dict, actor: str = DEMO_ACTOR) -> 
     if target == "new":
         return
 
-    if target == "dismissed":
-        ok, msg = workflow.transition(change_id, "dismissed", actor, reason)
+    if target == "not_applicable":
+        ok, msg = workflow.transition(change_id, "not_applicable", actor, reason)
         if not ok:
-            raise RuntimeError(f"demo dismiss failed for {change_id}: {msg}")
+            raise RuntimeError(f"demo not-applicable failed for {change_id}: {msg}")
         return
 
-    _must_transition(change_id, "triaged", actor, reason)
-    if target == "triaged":
+    _must_transition(change_id, "relevant", actor, reason)
+    if target == "relevant":
         return
 
     _must_transition(change_id, "assessing", actor, reason)
@@ -55,7 +55,7 @@ def advance_demo_change(change_id: str, demo: dict, actor: str = DEMO_ACTOR) -> 
     ):
         alignment.set_alignment_status(row["id"], "confirmed", actor)
 
-    _must_transition(change_id, "aligning", actor, reason)
+    _must_transition(change_id, "reviewing", actor, reason)
 
     reject_recs = int(demo.get("reject_recommendations") or 0)
     recs = db.q(
@@ -66,7 +66,7 @@ def advance_demo_change(change_id: str, demo: dict, actor: str = DEMO_ACTOR) -> 
         if i < reject_recs:
             alignment.reject_recommendation(rec["id"], "Out of scope for this firm (demo)", actor)
 
-    if target == "aligning":
+    if target == "reviewing":
         return
 
     remaining = db.q(
@@ -76,19 +76,19 @@ def advance_demo_change(change_id: str, demo: dict, actor: str = DEMO_ACTOR) -> 
     for rec in remaining:
         alignment.accept_recommendation(rec["id"], actor)
 
-    _must_transition(change_id, "remediating", actor, reason)
+    _must_transition(change_id, "in_progress", actor, reason)
     _apply_task_statuses(change_id, demo.get("task_statuses") or [], actor)
 
-    if target == "remediating":
+    if target == "in_progress":
         return
 
-    if target != "compliant":
+    if target != "closed":
         raise ValueError(f"Unsupported demo status '{target}' for change {change_id}")
 
     for task in db.q("SELECT id, status FROM tasks WHERE change_id = ?", [change_id]):
         if task["status"] not in ("done", "waived"):
             workflow.set_task_status(task["id"], "done", actor, "Completed for demo")
-    _must_transition(change_id, "compliant", actor, reason)
+    _must_transition(change_id, "closed", actor, reason)
 
 
 def _must_transition(change_id: str, to_status: str, actor: str, reason: str) -> None:

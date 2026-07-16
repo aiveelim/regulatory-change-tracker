@@ -26,8 +26,9 @@ col_status, col_jur, col_src, col_add = st.columns([3, 1, 2, 1])
 with col_status:
     show_statuses = st.multiselect(
         "Status filter",
-        ["new", "triaged", "assessing", "aligning", "remediating", "compliant", "dismissed"],
-        default=["new", "triaged", "assessing", "aligning", "remediating"],
+        ["new", "relevant", "assessing", "reviewing", "in_progress", "closed", "not_applicable"],
+        default=["new", "relevant", "assessing", "reviewing", "in_progress"],
+        format_func=status_label,
     )
 with col_jur:
     jurisdictions = [r["jurisdiction"] for r in db.q(
