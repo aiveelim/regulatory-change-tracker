@@ -17,37 +17,63 @@ import httpx
 
 from . import db
 
-FETCH_TIMEOUT = 12.0
+# Generous read timeout with a shorter connect budget: polls run from Streamlit
+# Community Cloud's US datacenter to UK/US regulator and exchange endpoints, where
+# cross-Atlantic round-trips and WAF challenge pages are slower than on a local run.
+FETCH_TIMEOUT = httpx.Timeout(20.0, connect=10.0)
 
-# Some venues (notably CME's Akamai-fronted ssfajax endpoint and the LME member
-# notices API) reject non-browser clients with HTTP 403. A realistic User-Agent
-# plus client-hint (sec-ch-ua), Sec-Fetch-* and a same-origin Referer are enough
-# to pass those edge bot checks. Harmless for the plain RSS/JSON feeds.
+# Some venues (notably CME's Akamai-fronted ssfajax endpoint and the LME/ICE member
+# notice APIs) reject non-browser clients with HTTP 403. A realistic User-Agent plus
+# client-hints (sec-ch-ua) and coherent Sec-Fetch-* metadata are enough to pass those
+# edge bot checks. The exact metadata must match how a browser would actually issue
+# the request, otherwise WAFs on datacenter IPs (e.g. Cloudflare in front of the FCA
+# feeds) flag the inconsistency and 403 the request even though it works from a
+# residential IP. So header shape is chosen per request kind below.
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
 )
+SEC_CH_UA = '"Chromium";v="125", "Not.A/Brand";v="24", "Google Chrome";v="125"'
 ACCEPT_JSON = "application/json, text/javascript, */*; q=0.01"
 ACCEPT_FEED = "application/rss+xml, application/xml, text/xml, */*; q=0.1"
 ACCEPT_HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 
 
 def _browser_headers(url: str, accept: str = ACCEPT_JSON) -> dict[str, str]:
-    """Build browser-like request headers with a same-origin Referer for `url`."""
-    root = "https://" + url.split("/")[2] + "/"
-    return {
+    """Build browser-like request headers whose Sec-Fetch metadata matches the fetch kind.
+
+    JSON listing endpoints (CME/LME/ICE app APIs, Federal Register) are fetched the
+    way a page issues an in-page XHR: same-origin `Referer`, `X-Requested-With` and
+    cors/same-origin Sec-Fetch. RSS feeds and monitored pages are top-level document
+    fetches, so they get navigate/none Sec-Fetch and no XHR/Referer headers. Sending
+    XHR framing on a plain feed request is what trips WAF bot checks on cloud IPs.
+    """
+    headers = {
         "User-Agent": BROWSER_UA,
         "Accept": accept,
         "Accept-Language": "en-US,en;q=0.9",
-        "Referer": root,
-        "X-Requested-With": "XMLHttpRequest",
-        "sec-ch-ua": '"Chromium";v="125", "Not.A/Brand";v="24", "Google Chrome";v="125"',
+        "sec-ch-ua": SEC_CH_UA,
         "sec-ch-ua-mobile": "?0",
         "sec-ch-ua-platform": '"Windows"',
-        "Sec-Fetch-Dest": "empty",
-        "Sec-Fetch-Mode": "cors",
-        "Sec-Fetch-Site": "same-origin",
     }
+    if accept == ACCEPT_JSON:
+        root = "https://" + url.split("/")[2] + "/"
+        headers.update({
+            "Referer": root,
+            "X-Requested-With": "XMLHttpRequest",
+            "Sec-Fetch-Dest": "empty",
+            "Sec-Fetch-Mode": "cors",
+            "Sec-Fetch-Site": "same-origin",
+        })
+    else:
+        headers.update({
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
+        })
+    return headers
 
 
 # Statuses worth a retry: transient bot-challenge / rate-limit / gateway blips.
@@ -178,6 +204,22 @@ def load_demo_fixtures(actor: str = "system") -> int:
     return added
 
 
+def _describe_error(exc: Exception) -> str:
+    """Compact, human-readable reason for a failed poll.
+
+    Names the HTTP status (e.g. `HTTP 403`) or `timeout` so a hosted operator can
+    tell a datacenter-IP bot block apart from a transient blip at a glance, instead
+    of only seeing the raw exception class name.
+    """
+    if isinstance(exc, httpx.HTTPStatusError):
+        return f"HTTP {exc.response.status_code}"
+    if isinstance(exc, httpx.TimeoutException):
+        return "timeout"
+    if isinstance(exc, httpx.TransportError):
+        return "connection failed"
+    return type(exc).__name__
+
+
 def poll_source(source: dict, limit: int = 10) -> tuple[int, str]:
     """Poll one source. Returns (new_items, status)."""
     try:
@@ -189,7 +231,7 @@ def poll_source(source: dict, limit: int = 10) -> tuple[int, str]:
             new = _poll_page(source)
         status = "ok"
     except Exception as exc:  # network blocked / feed down: demo still works via fixtures
-        new, status = 0, f"error: {type(exc).__name__}"
+        new, status = 0, f"error: {_describe_error(exc)}"
     db.x(
         "UPDATE sources SET last_checked = ?, last_status = ? WHERE id = ?",
         [db.now(), status, source["id"]],
