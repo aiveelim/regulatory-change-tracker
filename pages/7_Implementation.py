@@ -124,7 +124,7 @@ with tab_models:
                 },
             ]
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.markdown(
@@ -164,7 +164,7 @@ never defends against missing fields.
                 for pattern, (boost, tag) in matching.RULE_TAGS.items()
             ]
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -214,7 +214,7 @@ with tab_play:
                 }
             )
         scored.sort(key=lambda s: s["Combined"], reverse=True)
-        st.dataframe(pd.DataFrame(scored), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(scored), width="stretch", hide_index=True)
         top = scored[0]["Combined"] if scored else 0
         if top >= matching.TIER2_THRESHOLD:
             st.success(
@@ -249,14 +249,14 @@ with tab_data:
            WHERE table_schema = 'main' AND table_name = ? ORDER BY ordinal_position""",
         [picked],
     )
-    st.dataframe(pd.DataFrame(cols), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(cols), width="stretch", hide_index=True)
     if st.toggle("Show sample rows (embeddings hidden)", key="sample_rows"):
         sample_cols = ", ".join(
             f'"{c["column_name"]}"' for c in cols if c["data_type"] != f"FLOAT[{db.EMBED_DIM}]"
         )
         st.dataframe(
             pd.DataFrame(db.q(f'SELECT {sample_cols} FROM "{picked}" LIMIT 10')),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -300,7 +300,7 @@ with tab_cost:
                     for u in usage
                 ]
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -465,7 +465,7 @@ with tab_prod:
                  "Production": "Immutable audit store, retention policy, SM&CR-aligned approval records"},
             ]
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     st.markdown(

@@ -97,7 +97,7 @@ def change_shortlist(rows: list[dict], key_prefix: str, empty_msg: str) -> None:
                 f"{status_label(c['status'])} · {severity_badge(c['priority'])} · "
                 f"open gaps: {c.get('open_gaps', '-')} · open tasks: {c.get('open_tasks', '-')}"
             )
-            if right.button("Open →", key=f"{key_prefix}_{c['id']}", use_container_width=True):
+            if right.button("Open →", key=f"{key_prefix}_{c['id']}", width="stretch"):
                 open_change(c["id"])
 
 
@@ -179,7 +179,7 @@ def action_panel(actions: list[dict], empty: str) -> None:
             left, right = st.columns([8, 3])
             left.markdown(f"**{i}.** {a['text']}")
             if a.get("change_id"):
-                if right.button(a.get("btn", "Open →"), key=a["key"], use_container_width=True):
+                if right.button(a.get("btn", "Open →"), key=a["key"], width="stretch"):
                     open_change(a["change_id"])
             elif a.get("page"):
                 path, label, icon = a["page"]
@@ -275,7 +275,7 @@ if lens == "Chief Compliance Officer":
                     for d in deadlines
                 ]
             ),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -391,7 +391,7 @@ elif lens == "Global Head of Compliance":
     st.caption("Ranked worst-first: the top row is where to add or rebalance capacity.")
     if ranked:
         display = [{k: v for k, v in r.items() if not k.startswith("_")} for r in ranked]
-        st.dataframe(pd.DataFrame(display), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(display), width="stretch", hide_index=True)
     else:
         st.success("No department currently carries open gaps or tasks.")
 
@@ -498,7 +498,7 @@ elif lens == "Head of Compliance":
             if c["open_gaps"] and not c["open_tasks"] and not c["proposed_recs"]:
                 blockers.append(f"🕳️ {c['open_gaps']} gap(s) with no remediation in flight")
             mid.markdown("  \n".join(blockers) or "✅ nothing blocking")
-            if right.button("Open →", key=f"hoc_{c['id']}", use_container_width=True):
+            if right.button("Open →", key=f"hoc_{c['id']}", width="stretch"):
                 open_change(c["id"])
 
     if deadlines:
@@ -509,7 +509,7 @@ elif lens == "Head of Compliance":
                 f"⏰ **{d['deadline']}** · `{d['change_type']}` {d['target']}  \n"
                 f"_{d['regulatory_reference'] or ''}_ · from: {d['change_title'][:80]}"
             )
-            if right.button("Open →", key=f"dl_{d['id']}", use_container_width=True):
+            if right.button("Open →", key=f"dl_{d['id']}", width="stretch"):
                 open_change(d["cid"])
 
 # ---- Compliance Team Manager -----------------------------------------------------
@@ -575,7 +575,7 @@ else:
             f"{severity_badge(r['severity'])} `{r['category']}` ({r['effort']}) {r['description'][:160]}  \n"
             f"_from: {r['change_title'][:80]}_"
         )
-        if right.button("Open →", key=f"mgr_rec_{r['id']}", use_container_width=True):
+        if right.button("Open →", key=f"mgr_rec_{r['id']}", width="stretch"):
             open_change(r["change_id"])
 
     st.markdown("#### Team task queue")
@@ -597,7 +597,7 @@ else:
                 overdue_mark = " 🔴 overdue" if t["due_date"] and t["due_date"] < date.today() else ""
                 left.markdown(f"**{t['title']}**  \n👤 {t['owner']} · {t['department'] or '-'}{due}{overdue_mark}")
                 mid.markdown(f"status: `{t['status']}`  \n_{t['change_title'][:70]}_")
-                if right.button("Open →", key=f"mgr_task_{t['id']}", use_container_width=True):
+                if right.button("Open →", key=f"mgr_task_{t['id']}", width="stretch"):
                     open_change(t["change_id"])
 
         with st.expander("📈 Workload by owner"):

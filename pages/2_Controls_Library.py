@@ -33,7 +33,7 @@ st.dataframe(
         }
         for c in controls
     ],
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
 )
 
@@ -67,6 +67,6 @@ st.dataframe(
         }
         for d in departments
     ],
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
 )

@@ -77,5 +77,5 @@ for g in filtered:
             if g["recommendation"]:
                 st.markdown(f"💡 ({g['effort']}, {g['rec_status']}) {g['recommendation']}")
         with right:
-            if st.button("Open change →", key=f"g_{g['id']}_{g['rec_status']}", use_container_width=True):
+            if st.button("Open change →", key=f"g_{g['id']}_{g['rec_status']}", width="stretch"):
                 open_change(g["change_id"])

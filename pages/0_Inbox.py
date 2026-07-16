@@ -67,7 +67,7 @@ def add_change_dialog():
 
 with col_add:
     st.write("")
-    if st.button("➕ Add change", use_container_width=True):
+    if st.button("➕ Add change", width="stretch"):
         add_change_dialog()
 
 changes = db.q(
@@ -107,5 +107,5 @@ for ch in changes:
             score = f"{ch['top_score']:.2f}" if ch["top_score"] is not None else "-"
             st.caption(f"Tier 1 top score: {score} · open gaps: {ch['open_gaps']} · open tasks: {ch['open_tasks']}")
         with right:
-            if st.button("Open →", key=f"open_{ch['id']}", use_container_width=True):
+            if st.button("Open →", key=f"open_{ch['id']}", width="stretch"):
                 open_change(ch["id"])
