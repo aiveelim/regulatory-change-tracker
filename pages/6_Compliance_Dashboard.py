@@ -154,6 +154,38 @@ def roi_summary() -> dict:
     }
 
 
+def verdict(level: str, headline: str, subtext: str = "") -> None:
+    """Lead every lens with the one-line takeaway (the 'so what'), colour-coded."""
+    icon = {"good": "🟢", "warn": "🟠", "bad": "🔴"}[level]
+    box = {"good": st.success, "warn": st.warning, "bad": st.error}[level]
+    body = f"**{icon} {headline}**"
+    if subtext:
+        body += "  \n" + subtext
+    box(body)
+
+
+def action_panel(actions: list[dict], empty: str) -> None:
+    """Prioritised next-best-actions with jump buttons/links - the explanatory core.
+
+    Each action: {"text": str} plus optionally either
+    {"change_id", "key", "btn"} to open a change, or {"page": (path, label, icon)}.
+    """
+    with st.container(border=True):
+        st.markdown("**✅ Do next — in priority order**")
+        if not actions:
+            st.caption(empty)
+            return
+        for i, a in enumerate(actions, start=1):
+            left, right = st.columns([8, 3])
+            left.markdown(f"**{i}.** {a['text']}")
+            if a.get("change_id"):
+                if right.button(a.get("btn", "Open →"), key=a["key"], use_container_width=True):
+                    open_change(a["change_id"])
+            elif a.get("page"):
+                path, label, icon = a["page"]
+                right.page_link(path, label=label, icon=icon)
+
+
 # Per-change rollup used by several lenses.
 rollup = db.q(
     """
@@ -174,7 +206,47 @@ if lens == "Chief Compliance Officer":
     total_non_dismissed = [c for c in changes if c["status"] != "dismissed"]
     compliant = [c for c in changes if c["status"] == "compliant"]
     readiness = round(100 * len(compliant) / len(total_non_dismissed)) if total_non_dismissed else 100
+    critical_active = [c for c in active if c["priority"] == "critical"]
     high_critical = [c for c in active if c["priority"] in ("high", "critical")]
+    top_risks = [c for c in active_rollup if c["priority"] in ("high", "critical")]
+
+    # 1. The verdict - lead with the posture, not the data.
+    if critical_active or overdue:
+        bits = []
+        if critical_active:
+            bits.append(f"{len(critical_active)} critical change(s) active")
+        if overdue:
+            bits.append(f"{len(overdue)} remediation task(s) overdue")
+        verdict("bad", "Regulatory posture needs senior action.",
+                " · ".join(bits) + f" · compliance readiness {readiness}%.")
+    elif high_critical:
+        verdict("warn", f"{len(high_critical)} high-priority change(s) need senior focus.",
+                f"No criticals and nothing overdue, but keep these moving. Readiness {readiness}%.")
+    else:
+        verdict("good", "The firm is on top of regulatory change.",
+                f"{len(active)} active change(s), none high or critical, nothing overdue. Readiness {readiness}%.")
+
+    # 2. What to do about it.
+    actions: list[dict] = []
+    for c in top_risks[:3]:
+        actions.append({
+            "text": f"Steer the response to **{c['title'][:80]}** "
+                    f"({severity_badge(c['priority'])} · {c['open_gaps']} open gap(s) · {c['open_tasks']} open task(s)).",
+            "change_id": c["id"], "key": f"cco_act_{c['id']}",
+        })
+    if overdue:
+        actions.append({
+            "text": f"Direct the Head of Compliance to clear **{len(overdue)} overdue task(s)** before the next board update.",
+            "page": ("pages/4_Remediation_Board.py", "Remediation board", "🛠️"),
+        })
+    if deadlines:
+        actions.append({
+            "text": f"Confirm remediation is scheduled against **{len(deadlines)} regulatory deadline(s)** on the books.",
+        })
+    action_panel(actions, empty="No high/critical exposure and nothing overdue - hold course and monitor.")
+
+    # 3. The numbers behind the verdict.
+    st.markdown("#### Posture at a glance")
     kpi_row([
         ("Active regulatory changes", len(active), "Everything not yet compliant or dismissed"),
         ("High / critical", len(high_critical), "Active changes rated high or critical"),
@@ -183,24 +255,12 @@ if lens == "Chief Compliance Officer":
         ("Compliance readiness", f"{readiness}%", "Changes closed out as compliant vs all non-dismissed"),
     ])
 
-    c1, c2 = st.columns(2)
-    with c1:
-        status_counts = pd.Series([c["status"] for c in changes]).value_counts()
-        st.markdown("**Regulatory change pipeline**")
-        st.bar_chart(status_counts)
-    with c2:
-        severity_bar(open_gaps, "severity", "department", "Open gap severity by department")
-
-    st.subheader("Where the risk is concentrating")
-    st.caption("Active high/critical changes - the items a board pack would lead with.")
-    change_shortlist(
-        [c for c in active_rollup if c["priority"] in ("high", "critical")],
-        "cco",
-        "No active high or critical regulatory changes.",
-    )
+    st.markdown("#### Where the risk is concentrating")
+    st.caption("Every active high/critical change - the full shortlist a board pack would lead with.")
+    change_shortlist(top_risks, "cco", "No active high or critical regulatory changes.")
 
     if deadlines:
-        st.subheader("Regulatory deadlines on the books")
+        st.markdown("#### Regulatory deadlines on the books")
         st.dataframe(
             pd.DataFrame(
                 [
@@ -219,13 +279,13 @@ if lens == "Chief Compliance Officer":
             hide_index=True,
         )
 
+    # 4. The ROI story (cost side of the CCO's job).
     roi = roi_summary()
-    st.subheader("Return on investment - automating regulatory change")
+    st.markdown("#### Return on investment - automating regulatory change")
     st.caption(
-        f"The board question: what does this capability cover, and what does it cost to run? "
-        f"Monetary figures are illustrative estimates from stated assumptions "
-        f"(analyst £{ANALYST_HOURLY_COST}/hr, {MANUAL_TRIAGE_MINUTES}-min manual triage, "
-        f"{MANUAL_ASSESSMENT_HOURS}-hr manual assessment), not billed amounts."
+        f"What the capability covers versus what it costs to run. Monetary figures are illustrative "
+        f"estimates from stated assumptions (analyst £{ANALYST_HOURLY_COST}/hr, {MANUAL_TRIAGE_MINUTES}-min "
+        f"manual triage, {MANUAL_ASSESSMENT_HOURS}-hr manual assessment), not billed amounts."
     )
     kpi_row([
         ("Changes auto-triaged", roi["total_changes"],
@@ -253,9 +313,71 @@ remediation - while shrinking the risk of a relevant change being missed.
 """
     )
 
+    with st.expander("📈 Explore the underlying data"):
+        c1, c2 = st.columns(2)
+        with c1:
+            status_counts = pd.Series([c["status"] for c in changes]).value_counts()
+            st.markdown("**Regulatory change pipeline**")
+            st.bar_chart(status_counts)
+        with c2:
+            severity_bar(open_gaps, "severity", "department", "Open gap severity by department")
+
 # ---- Global Head of Compliance --------------------------------------------------
 elif lens == "Global Head of Compliance":
     departments = db.q("SELECT * FROM departments ORDER BY name")
+
+    # Build the scorecard first so the headline can name the pressure point.
+    score_rows = []
+    for d in departments:
+        d_gaps = [g for g in open_gaps if g["department"] == d["name"]]
+        d_tasks = [t for t in tasks if t["department"] == d["name"]]
+        d_open = [t for t in d_tasks if t["status"] not in ("done", "waived")]
+        d_overdue = [t for t in d_open if t["due_date"] and t["due_date"] < date.today()]
+        if not d_gaps and not d_tasks:
+            continue
+        worst = min(
+            (g["severity"] for g in d_gaps), key=lambda s: SEV_ORDER.get(s, 4), default="-"
+        )
+        score_rows.append({
+            "Department": d["name"], "Compliance team": d["compliance_team"], "Head": d["head"],
+            "Open gaps": len(d_gaps), "Worst gap severity": worst,
+            "Open tasks": len(d_open), "Overdue": len(d_overdue),
+            "Done/waived": len(d_tasks) - len(d_open),
+            "_sev": SEV_ORDER.get(worst, 4), "_overdue": len(d_overdue),
+        })
+    ranked = sorted(score_rows, key=lambda r: (r["_sev"], -r["_overdue"], -r["Open gaps"]))
+
+    # 1. The verdict - name the business area under most pressure.
+    if not ranked:
+        verdict("good", "No business area is carrying open regulatory work.",
+                "Nothing to reallocate right now.")
+    else:
+        pp = ranked[0]
+        any_overdue = any(r["_overdue"] for r in ranked)
+        level = "bad" if (pp["_sev"] <= 1 or any_overdue) else "warn"
+        verdict(level, f"{pp['Department']} is the pressure point.",
+                f"{pp['Open gaps']} open gap(s), worst severity {pp['Worst gap severity']}, "
+                f"{pp['Overdue']} overdue · {len(ranked)} department(s) carrying load.")
+
+    # 2. What to do about it.
+    actions = []
+    for r in ranked[:3]:
+        if r["Open gaps"] or r["Overdue"]:
+            actions.append({
+                "text": f"Resource **{r['Department']}** (head: {r['Head']}) - "
+                        f"{r['Open gaps']} open gap(s), worst {r['Worst gap severity']}, {r['Overdue']} overdue.",
+                "page": ("pages/3_Gap_Register.py", "Gap register", "🔍"),
+            })
+    if proposed_recs:
+        actions.append({
+            "text": f"**{len(proposed_recs)} recommendation(s)** await review and are holding up remediation - "
+                    "press the Team Manager to clear the queue.",
+            "page": ("pages/4_Remediation_Board.py", "Remediation board", "🛠️"),
+        })
+    action_panel(actions, empty="No department is under pressure - capacity looks balanced.")
+
+    # 3. The numbers behind the verdict.
+    st.markdown("#### Load at a glance")
     kpi_row([
         ("Departments impacted", len({g["department"] for g in open_gaps if g["department"]}),
          "Departments with at least one open gap"),
@@ -265,51 +387,20 @@ elif lens == "Global Head of Compliance":
          "Gap recommendations not yet accepted or rejected"),
     ])
 
-    c1, c2 = st.columns(2)
-    with c1:
-        severity_bar(open_gaps, "severity", "department", "Open gaps by department and severity")
-    with c2:
-        if open_tasks:
-            df = pd.DataFrame(open_tasks)
-            df["department"] = df["department"].fillna("unassigned")
-            st.markdown("**Open tasks by department and status**")
-            st.bar_chart(df.pivot_table(index="department", columns="status", aggfunc="size", fill_value=0))
-        else:
-            st.caption("No open remediation tasks.")
-
-    st.subheader("Department scorecard")
-    rows = []
-    for d in departments:
-        d_gaps = [g for g in open_gaps if g["department"] == d["name"]]
-        d_tasks = [t for t in tasks if t["department"] == d["name"]]
-        d_open = [t for t in d_tasks if t["status"] not in ("done", "waived")]
-        d_overdue = [t for t in d_open if t["due_date"] and t["due_date"] < date.today()]
-        if not d_gaps and not d_tasks:
-            continue
-        rows.append(
-            {
-                "Department": d["name"],
-                "Compliance team": d["compliance_team"],
-                "Head": d["head"],
-                "Open gaps": len(d_gaps),
-                "Worst gap severity": min(
-                    (g["severity"] for g in d_gaps), key=lambda s: SEV_ORDER.get(s, 4), default="-"
-                ),
-                "Open tasks": len(d_open),
-                "Overdue": len(d_overdue),
-                "Done/waived": len(d_tasks) - len(d_open),
-            }
-        )
-    if rows:
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.markdown("#### Department scorecard")
+    st.caption("Ranked worst-first: the top row is where to add or rebalance capacity.")
+    if ranked:
+        display = [{k: v for k, v in r.items() if not k.startswith("_")} for r in ranked]
+        st.dataframe(pd.DataFrame(display), use_container_width=True, hide_index=True)
     else:
         st.success("No department currently carries open gaps or tasks.")
 
+    # 4. The cost-efficiency story (resourcing case).
     roi = roi_summary()
-    st.subheader("Cost-efficiency of the automation")
+    st.markdown("#### Cost-efficiency of the automation")
     st.caption(
-        "The resourcing case for the capability: analyst effort removed versus the cost "
-        "of running it (illustrative estimates). Use it to defend headcount redeployment."
+        "The resourcing case: analyst effort removed versus the cost of running the capability "
+        "(illustrative estimates). Use it to defend redeploying freed capacity to the pressure points above."
     )
     kpi_row([
         ("Analyst hours saved (est.)", f"{roi['hours_saved']:,.0f}",
@@ -321,10 +412,68 @@ elif lens == "Global Head of Compliance":
         ("Return on spend", roi["roi_label"], "Analyst value per £1 of AI spend"),
     ])
 
+    with st.expander("📈 Explore the underlying data"):
+        c1, c2 = st.columns(2)
+        with c1:
+            severity_bar(open_gaps, "severity", "department", "Open gaps by department and severity")
+        with c2:
+            if open_tasks:
+                df = pd.DataFrame(open_tasks)
+                df["department"] = df["department"].fillna("unassigned")
+                st.markdown("**Open tasks by department and status**")
+                st.bar_chart(df.pivot_table(index="department", columns="status", aggfunc="size", fill_value=0))
+            else:
+                st.caption("No open remediation tasks.")
+
 # ---- Head of Compliance ----------------------------------------------------------
 elif lens == "Head of Compliance":
     stuck_new = [c for c in active_rollup if c["status"] == "new"]
-    blocked_gate = [c for c in active_rollup if c["proposed_recs"] > 0]
+    blocked_gate = sorted(
+        (c for c in active_rollup if c["proposed_recs"] > 0),
+        key=lambda c: SEV_ORDER.get(c["priority"], 4),
+    )
+
+    # 1. The verdict - lead with the biggest blocker.
+    if blocked_gate or overdue:
+        bits = []
+        if blocked_gate:
+            bits.append(f"{len(blocked_gate)} change(s) blocked at the review gate")
+        if overdue:
+            bits.append(f"{len(overdue)} task(s) overdue")
+        verdict("bad", "The pipeline has blockers that need you.", " · ".join(bits) + ".")
+    elif stuck_new:
+        verdict("warn", f"{len(stuck_new)} change(s) are waiting to be triaged.",
+                "Nothing blocked downstream yet - keep the front of the pipeline moving.")
+    else:
+        verdict("good", "The pipeline is flowing.",
+                f"{len(active_rollup)} active change(s), none untriaged or blocked at the gate.")
+
+    # 2. What to do about it - specific changes, in priority order.
+    actions = []
+    for c in stuck_new[:2]:
+        actions.append({
+            "text": f"Triage **{c['title'][:80]}** ({severity_badge(c['priority'])}) - still sitting as new.",
+            "change_id": c["id"], "key": f"hoc_new_{c['id']}",
+        })
+    for c in blocked_gate[:3]:
+        actions.append({
+            "text": f"Review **{c['proposed_recs']} recommendation(s)** on **{c['title'][:65]}** to unblock remediation.",
+            "change_id": c["id"], "key": f"hoc_gate_{c['id']}",
+        })
+    if overdue:
+        actions.append({
+            "text": f"Escalate **{len(overdue)} overdue task(s)** with the owning departments.",
+            "page": ("pages/4_Remediation_Board.py", "Remediation board", "🛠️"),
+        })
+    if stuck_new:
+        actions.append({
+            "text": "Work the full triage queue front-to-back.",
+            "page": ("pages/0_Inbox.py", "Triage inbox", "📥"),
+        })
+    action_panel(actions, empty="Nothing stuck and nothing overdue - the pipeline is healthy.")
+
+    # 3. The numbers behind the verdict.
+    st.markdown("#### Pipeline health at a glance")
     kpi_row([
         ("Untriaged changes", len(stuck_new), "Changes still sitting in the inbox as 'new'"),
         ("Blocked at review gate", len(blocked_gate),
@@ -333,7 +482,7 @@ elif lens == "Head of Compliance":
         ("Overdue tasks", len(overdue), None),
     ])
 
-    st.subheader("Pipeline by change")
+    st.markdown("#### Pipeline by change")
     st.caption("Every active change with its blockers. Severity-ordered, worst first.")
     if not active_rollup:
         st.success("Pipeline is clear - no active regulatory changes.")
@@ -353,7 +502,7 @@ elif lens == "Head of Compliance":
                 open_change(c["id"])
 
     if deadlines:
-        st.subheader("Deadline watch")
+        st.markdown("#### Deadline watch")
         for d in deadlines:
             left, right = st.columns([8, 2])
             left.markdown(
@@ -365,19 +514,62 @@ elif lens == "Head of Compliance":
 
 # ---- Compliance Team Manager -----------------------------------------------------
 else:
+    blocked_tasks = [t for t in open_tasks if t["status"] == "blocked"]
+    in_progress = [t for t in open_tasks if t["status"] == "in_progress"]
+    recs_sorted = sorted(proposed_recs, key=lambda r: SEV_ORDER.get(r["severity"], 4))
+
+    # 1. The verdict - today's working picture.
+    if overdue or blocked_tasks:
+        bits = []
+        if overdue:
+            bits.append(f"{len(overdue)} overdue")
+        if blocked_tasks:
+            bits.append(f"{len(blocked_tasks)} blocked")
+        verdict("bad", "The team has work that is stuck.",
+                " · ".join(bits) + f" · {len(proposed_recs)} recommendation(s) to review.")
+    elif proposed_recs:
+        verdict("warn", f"{len(proposed_recs)} recommendation(s) are waiting for review.",
+                "No overdue or blocked tasks - clear the queue to keep work flowing to the team.")
+    else:
+        verdict("good", "The team's queue is under control.",
+                f"{len(open_tasks)} open task(s), none blocked or overdue, and the review queue is clear.")
+
+    # 2. What to do about it.
+    actions = []
+    if recs_sorted:
+        top = recs_sorted[0]
+        actions.append({
+            "text": f"Review the top recommendation: {severity_badge(top['severity'])} `{top['category']}` "
+                    f"{top['description'][:90]} (from {top['change_title'][:50]}).",
+            "change_id": top["change_id"], "key": f"mgr_top_rec_{top['id']}",
+        })
+    for t in blocked_tasks[:2]:
+        actions.append({
+            "text": f"Unblock **{t['title'][:70]}** (owner: {t['owner']}).",
+            "change_id": t["change_id"], "key": f"mgr_blk_{t['id']}",
+        })
+    if overdue:
+        actions.append({
+            "text": f"Chase **{len(overdue)} overdue task(s)** with their owners.",
+            "page": ("pages/4_Remediation_Board.py", "Remediation board", "🛠️"),
+        })
+    action_panel(actions, empty="Review queue is clear and nothing is blocked or overdue - steady state.")
+
+    # 3. The numbers behind the verdict.
+    st.markdown("#### Team workload at a glance")
     kpi_row([
         ("Open tasks", len(open_tasks), None),
-        ("In progress", len([t for t in open_tasks if t["status"] == "in_progress"]), None),
-        ("Blocked", len([t for t in open_tasks if t["status"] == "blocked"]), None),
+        ("In progress", len(in_progress), None),
+        ("Blocked", len(blocked_tasks), None),
         ("Overdue", len(overdue), None),
         ("Recs awaiting review", len(proposed_recs), None),
     ])
 
-    st.subheader("Recommendations awaiting review")
-    st.caption("Each accept creates a pre-assigned remediation task; each reject needs a reason.")
+    st.markdown("#### Recommendations awaiting review")
+    st.caption("Severity-ordered. Each accept creates a pre-assigned remediation task; each reject needs a reason.")
     if not proposed_recs:
         st.success("Review queue is empty.")
-    for r in sorted(proposed_recs, key=lambda r: SEV_ORDER.get(r["severity"], 4)):
+    for r in recs_sorted:
         left, right = st.columns([8, 2])
         left.markdown(
             f"{severity_badge(r['severity'])} `{r['category']}` ({r['effort']}) {r['description'][:160]}  \n"
@@ -386,7 +578,7 @@ else:
         if right.button("Open →", key=f"mgr_rec_{r['id']}", use_container_width=True):
             open_change(r["change_id"])
 
-    st.subheader("Team task queue")
+    st.markdown("#### Team task queue")
     if not open_tasks:
         st.success("No open tasks.")
     else:
@@ -408,6 +600,6 @@ else:
                 if right.button("Open →", key=f"mgr_task_{t['id']}", use_container_width=True):
                     open_change(t["change_id"])
 
-        st.markdown("**Workload by owner**")
-        df = pd.DataFrame(open_tasks)
-        st.bar_chart(df.pivot_table(index="owner", columns="status", aggfunc="size", fill_value=0))
+        with st.expander("📈 Workload by owner"):
+            df = pd.DataFrame(open_tasks)
+            st.bar_chart(df.pivot_table(index="owner", columns="status", aggfunc="size", fill_value=0))

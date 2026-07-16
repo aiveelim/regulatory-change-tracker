@@ -301,9 +301,13 @@ with tab_dash:
     st.subheader("Compliance Dashboard lenses")
     st.markdown(
         "The **Compliance Dashboard** page serves four management personas through a "
-        "single *View as* selector at the top of that page. Each lens answers a "
-        "different question at a different altitude - and every number links back to "
-        "its underlying change via **Open →**, so evidence is one click away."
+        "single *View as* selector at the top of that page. Each lens is **explanatory, "
+        "not just a data dump**: it opens with a colour-coded **verdict** (the one-line "
+        "'so what' for your role), then a prioritised **✅ Do next** panel that jumps you "
+        "straight to the change or page that needs action, and only then the supporting "
+        "KPIs and detail (with the exploratory charts tucked into an *Explore the "
+        "underlying data* expander). Every number still links back to its underlying "
+        "change via **Open →**, so evidence is one click away."
     )
 
     st.markdown(
