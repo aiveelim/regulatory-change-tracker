@@ -95,14 +95,17 @@ st.header("Guides by role")
 st.caption(
     "Switch *Acting as* in the sidebar (Compliance Lead / Control Owner) to make the "
     "matching controls appear throughout the app. Dashboard lenses are chosen with the "
-    "*View as* selector on the Compliance Dashboard page itself."
+    "*View as* selector on the Compliance Dashboard page itself, while the Team manager "
+    "and Internal auditor personas each have their own read-only page under Oversight."
 )
 
-tab_lead, tab_owner, tab_dash, tab_dept, tab_system = st.tabs(
+tab_lead, tab_owner, tab_dash, tab_mgr, tab_audit, tab_dept, tab_system = st.tabs(
     [
         "🧑‍⚖️ Compliance Lead",
         "🔧 Control Owner",
         "📊 Dashboard users",
+        "👥 Team manager",
+        "🔍 Internal auditor",
         "🏢 Department compliance teams",
         "🤖 System (automated)",
     ]
@@ -340,6 +343,140 @@ with tab_dash:
 """
         )
 
+# ---- Team manager ----------------------------------------------------------------------
+with tab_mgr:
+    st.subheader("Team manager")
+    st.markdown(
+        "The **Team manager** page (Oversight section) is the supervisory workspace for "
+        "the line manager who runs a compliance team. It is read-only - an oversight lens, "
+        "not a place to edit records - and everything on it is scoped by the **Team** "
+        "selector at the top (All teams, Clearing Compliance, Markets Compliance, Central "
+        "Compliance)."
+    )
+
+    st.success(
+        """
+**Your first 10 minutes**
+1. Open **Team manager** under *Oversight* and pick your team from the **Team** selector.
+2. Read the **verdict** banner and the *at a glance* KPIs - is anything overdue or blocked?
+3. Scan the **team roster & workload** table to see who is carrying what.
+4. Run a **quality-assurance sample**: set a sample size and click *🎲 Draw new sample*,
+   then review the flagged items.
+5. Work the **Needs your attention** tabs - overdue, blocked, and decisions pending.
+"""
+    )
+
+    with st.expander("Team roster & workload", expanded=False):
+        st.markdown(
+            """
+- Everyone in scope is listed with their role(s) - **department head**, **control owner**
+  and/or **task owner** - and their live load: open, in progress, blocked, overdue and
+  completed counts.
+- The table is sorted worst-first (overdue, then blocked, then open load), so the person
+  who needs attention is at the top.
+- The *Open workload by owner and status* chart shows how open work is distributed across
+  the team.
+"""
+        )
+
+    with st.expander("Quality-assurance sample - supervisory review of completed work"):
+        st.markdown(
+            """
+- Pulls a **random sample** of the team's **completed and waived** tasks so you can
+  independently vouch that closed work is actually up to standard.
+- Use the **Sample size** slider to set how many items to review, and **🎲 Draw new
+  sample** to pull a fresh independent selection (the sample is stable across reruns until
+  you redraw it).
+- Each item is automatically flagged:
+  - 🔴 **QA concern** - a task marked *done* with **no evidence** recorded, or *waived*
+    with **no reason** recorded.
+  - 🟢 **evidenced** - closure is supported by evidence (or a documented waive reason).
+- A summary line tells you how many sampled items raised a concern. Click **Open →** on any
+  item to inspect the underlying change.
+"""
+        )
+
+    with st.expander("Needs your attention & throughput"):
+        st.markdown(
+            """
+- Three tabs surface what needs the manager today: **Overdue** open tasks, **Blocked**
+  tasks, and **Decisions pending** (recommendations still awaiting review on the team's
+  changes).
+- The **Throughput & status mix** expander shows done vs waived vs still-open counts and a
+  status breakdown for the selected team.
+- This page is read-only: to actually move a task or accept/reject a recommendation, click
+  **Open →** to jump to the change (decision controls there still require the Compliance
+  Lead role).
+"""
+        )
+
+# ---- Internal auditor ------------------------------------------------------------------
+with tab_audit:
+    st.subheader("Internal auditor")
+    st.markdown(
+        "The **Internal audit** page (Oversight section) is an independent, **strictly "
+        "read-only** third-line assurance view. The auditor does not operate the process; "
+        "they test whether it is operating as designed and evidenced. Nothing on this page "
+        "mutates a record."
+    )
+
+    st.success(
+        """
+**Your first 10 minutes**
+1. Open **Internal audit** under *Oversight* and read the **verdict** and *Audit scope* KPIs.
+2. Work the **Findings register** - each row is an automated exception test over the whole
+   population; expand any row with hits to drill into the offending records.
+3. Run **sample-based testing**: set a sample size, *🎲 Draw new sample*, and vouch each
+   sampled change end to end.
+4. Use the **Audit trail** filters to reconstruct decisions and test segregation of duties.
+"""
+    )
+
+    with st.expander("Findings register - population-wide exception testing", expanded=False):
+        st.markdown(
+            """
+Automated tests run across every record and each returns **PASS** or **EXCEPTION**:
+
+| Severity | Finding |
+| --- | --- |
+| 🔴 high | Changes progressed beyond *new* with **no impact assessment** on file |
+| 🔴 high | A change marked **compliant while gaps/tasks are still open** (gating-integrity breach) |
+| 🟠 medium | **Open gaps with no remediation** in flight (no recommendation and no task) |
+| 🟠 medium | Tasks closed **done without evidence** |
+| 🟠 medium | Tasks **waived without a reason** |
+| 🟡 low | Recommendations **rejected without a reason** |
+| 🟡 low | **AI assessments never human-reviewed** (Tier 2 / fixture, `human_edited` false) |
+
+Expand any finding with exceptions to list the affected records and jump to each change.
+"""
+        )
+
+    with st.expander("Sample-based testing - vouch changes end to end"):
+        st.markdown(
+            """
+- Draws an **independent random sample** of changes (adjustable size, redrawable with
+  *🎲 Draw new sample*).
+- For each sampled change it shows whether it was **assessed**, how many **gaps** and
+  **tasks** it has (and how many tasks are closed), the count of **audit events**, and a
+  **pass / exception** result covering: no assessment, closure not fully evidenced, and
+  compliant-with-open-items.
+- Click a change to open its full working papers (Source, Assessment, Gaps, Tasks and Audit
+  trail tabs).
+"""
+        )
+
+    with st.expander("Audit trail & segregation of duties"):
+        st.markdown(
+            """
+- The complete **append-only log** of who did what, when, filterable by **actor**, **entity
+  type** and a free-text **action / detail** search.
+- The **Segregation of duties** expander summarises the distinct actions performed by each
+  actor - useful for testing that no single actor performed incompatible steps.
+- Because the whole page is read-only, it is safe to hand to an auditor without risk of
+  changing state.
+"""
+        )
+
 # ---- Department compliance teams ---------------------------------------------------------
 with tab_dept:
     st.subheader("Department compliance teams")
@@ -432,6 +569,8 @@ follows the order you work a regulatory change; the other sections support that 
 | Page | What it's for | Used mostly by |
 | --- | --- | --- |
 | **Compliance dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
+| **Team manager** | A team's roster and per-person workload, a random quality-assurance sample of completed work, and an attention list (overdue / blocked / decisions), scoped by team | Compliance Team Manager |
+| **Internal audit** | Read-only assurance: population-wide exception testing, random sample-based vouching of changes, and the full audit trail with a segregation-of-duties view | Internal Auditor |
 
 **Reference & settings**
 

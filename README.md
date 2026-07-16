@@ -94,7 +94,7 @@ Storage on Community Cloud is ephemeral - the app re-seeds DuckDB from
 
 ```
 streamlit_app.py        entry point: st.navigation router (Change workflow / Oversight / Reference & settings / Help)
-pages/                  inbox, change detail, controls, gap register, board, sources, dashboards, user guide, implementation
+pages/                  inbox, change detail, controls, gap register, board, sources, dashboards, team manager, internal audit, user guide, implementation
 src/
   db.py                 DuckDB schema + repository + seeding
   ingestion.py          RSS/JSON-API/page polling (FCA, CFTC, NFA, LME, CME, ICE), content-hash dedupe

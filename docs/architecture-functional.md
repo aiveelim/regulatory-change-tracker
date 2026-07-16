@@ -6,6 +6,8 @@
 | --- | --- |
 | Compliance Lead | Triages changes, confirms control links and department routing, reviews gaps, accepts/rejects recommendations, drives the lifecycle to compliant |
 | Control Owner | Works remediation tasks assigned to them, records evidence, updates task status |
+| Compliance Team Manager | Supervises a compliance team: reviews team roster and per-person workload, runs a random quality-assurance sample of completed work, and clears overdue/blocked tasks and pending decisions (read-only oversight) |
+| Internal Auditor | Independent third-line assurance: exception testing, random sample-based vouching of changes and review of the audit trail (strictly read-only) |
 | Department compliance teams | Clearing Compliance, Markets Compliance, Central Compliance - notified when a change or task lands on their department |
 | System (automated) | Polls FCA sources, dedupes, scores changes (Tier 1), drafts assessments and gap analyses (Tier 2), routes departments |
 
@@ -61,6 +63,7 @@ flowchart TB
 | Gaps and recommendations | `src/alignment.py`, `src/assessment.py` | Change detail - Gaps tab, Gap register |
 | Remediate | `src/workflow.py` | Change detail - Tasks tab, Remediation board |
 | Audit | `src/db.py` (`audit_events`, `notifications`, `ai_usage`) | Change detail - Audit tab, sidebar |
+| Oversight & assurance | reads across all `src` modules (no writes) | Compliance dashboard, Team manager, Internal audit |
 
 ## Departments modelled (commodities broker/clearer organisation)
 

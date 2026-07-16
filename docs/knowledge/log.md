@@ -9,6 +9,13 @@ timestamp: 2026-07-10
 
 ## 2026-07-16
 
+- Added two read-only Oversight pages/personas: a **Team manager** page (team roster
+  and per-person workload, a random quality-assurance sample of completed/waived work
+  with automatic flagging of missing evidence or waive reasons, and an overdue/blocked/
+  decisions attention list, scoped by compliance team) and an **Internal audit** page
+  (population-wide exception testing, random sample-based vouching of changes end to end,
+  and a filterable audit trail with a segregation-of-duties view). Registered both in the
+  `st.navigation` router and documented them in the user guide and functional architecture.
 - Extended coverage beyond UK FCA: added source concepts for CFTC enforcement RSS,
   CFTC Federal Register rules (JSON API), NFA RSS feeds, LME notices, CME notice
   search and ICE Futures notices/circulars.
