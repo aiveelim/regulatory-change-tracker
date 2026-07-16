@@ -14,16 +14,19 @@ st.caption(
     "regulatory change end to end. Open a change from the Triage inbox, or pick one below."
 )
 
-change_id = st.session_state.get("selected_change")
-if not change_id:
-    changes = db.q("SELECT id, title FROM changes ORDER BY created_at DESC")
-    if not changes:
-        st.info("No changes yet - poll sources or add one from the Inbox.")
-        st.stop()
-    options = {c["title"]: c["id"] for c in changes}
-    picked = st.selectbox("Select a change", list(options))
-    change_id = options[picked]
-    st.session_state["selected_change"] = change_id
+changes = db.q("SELECT id, title FROM changes ORDER BY created_at DESC")
+if not changes:
+    st.info("No changes yet - poll sources or add one from the Inbox.")
+    st.stop()
+
+# Always offer the picker so users can switch between changes at any time.
+options = {c["title"]: c["id"] for c in changes}
+ids = list(options.values())
+current_id = st.session_state.get("selected_change")
+default_index = ids.index(current_id) if current_id in ids else 0
+picked = st.selectbox("Select a change", list(options), index=default_index)
+change_id = options[picked]
+st.session_state["selected_change"] = change_id
 
 rows = db.q("SELECT * FROM changes WHERE id = ?", [change_id])
 if not rows:
