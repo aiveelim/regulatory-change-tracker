@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -47,6 +48,47 @@ def _browser_headers(url: str, accept: str = ACCEPT_JSON) -> dict[str, str]:
         "Sec-Fetch-Mode": "cors",
         "Sec-Fetch-Site": "same-origin",
     }
+
+
+# Statuses worth a retry: transient bot-challenge / rate-limit / gateway blips.
+_RETRY_STATUSES = {403, 408, 429, 500, 502, 503, 504}
+
+
+def _fetch(url: str, method: str = "GET", accept: str = ACCEPT_JSON, attempts: int = 3) -> httpx.Response:
+    """GET/POST with browser headers, retrying transient bot/rate-limit responses.
+
+    Live regulator and exchange endpoints (FCA, NFA, LME, CME) intermittently
+    answer an otherwise-valid request with 403/429/5xx under load or edge bot
+    checks. A couple of backed-off retries turn those transient blips into a
+    clean poll instead of a surfaced error.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            resp = httpx.request(
+                method, url, timeout=FETCH_TIMEOUT,
+                headers=_browser_headers(url, accept), follow_redirects=True,
+            )
+            if resp.status_code in _RETRY_STATUSES and attempt < attempts - 1:
+                time.sleep(1.0 + attempt)
+                continue
+            resp.raise_for_status()
+            return resp
+        except httpx.HTTPStatusError as exc:
+            last_exc = exc
+            if exc.response.status_code in _RETRY_STATUSES and attempt < attempts - 1:
+                time.sleep(1.0 + attempt)
+                continue
+            raise
+        except httpx.TransportError as exc:  # timeouts, DNS, connection resets
+            last_exc = exc
+            if attempt < attempts - 1:
+                time.sleep(1.0 + attempt)
+                continue
+            raise
+    if last_exc:  # pragma: no cover - loop always returns or raises above
+        raise last_exc
+    raise RuntimeError(f"fetch failed without response: {url}")
 
 # Words that mark an individual notice as disciplinary regardless of source default.
 DISCIPLINARY_MARKERS = ("disciplin", "enforcement", "sanction", "summary action", "summary fine")
@@ -158,13 +200,7 @@ def poll_source(source: dict, limit: int = 10) -> tuple[int, str]:
 def _poll_rss(source: dict, limit: int) -> int:
     import feedparser
 
-    resp = httpx.get(
-        source["url"],
-        timeout=FETCH_TIMEOUT,
-        headers=_browser_headers(source["url"], accept=ACCEPT_FEED),
-        follow_redirects=True,
-    )
-    resp.raise_for_status()
+    resp = _fetch(source["url"], accept=ACCEPT_FEED)
     feed = feedparser.parse(resp.content)
     added = 0
     for entry in feed.entries[:limit]:
@@ -258,9 +294,7 @@ def _poll_json_api(source: dict, limit: int = 25) -> int:
         cfg = json.loads(cfg)
     url = _substitute_placeholders(source["url"])
     method = cfg.get("method", "GET").upper()
-    headers = _browser_headers(url)
-    resp = httpx.request(method, url, timeout=FETCH_TIMEOUT, headers=headers, follow_redirects=True)
-    resp.raise_for_status()
+    resp = _fetch(url, method=method)
     payload = resp.json()
 
     items = payload
@@ -305,13 +339,7 @@ def _poll_json_api(source: dict, limit: int = 25) -> int:
 
 def _poll_page(source: dict) -> int:
     """Hash a listing page; register a change marker when its content moves."""
-    resp = httpx.get(
-        source["url"],
-        timeout=FETCH_TIMEOUT,
-        headers=_browser_headers(source["url"], accept=ACCEPT_HTML),
-        follow_redirects=True,
-    )
-    resp.raise_for_status()
+    resp = _fetch(source["url"], accept=ACCEPT_HTML)
     page_hash = content_hash(source["url"], resp.text[:20000])
     if db.q("SELECT id FROM changes WHERE content_hash = ?", [page_hash]):
         return 0
