@@ -8,7 +8,13 @@ import streamlit as st
 st.set_page_config(page_title="Compliance dashboard", page_icon="📊", layout="wide")
 
 from src import db  # noqa: E402
-from src.app_common import bootstrap, open_change, severity_badge, sidebar, status_label  # noqa: E402
+from src.app_common import (  # noqa: E402
+    bootstrap,
+    open_change,
+    severity_badge,
+    sidebar,
+    status_label,
+)
 
 bootstrap()
 actor = sidebar()
@@ -57,7 +63,8 @@ deadlines = db.q(
     """SELECT rc.*, ch.title AS change_title, ch.id AS cid, g.severity
        FROM required_changes rc JOIN changes ch ON ch.id = rc.change_id
        JOIN gaps g ON g.id = rc.gap_id
-       WHERE rc.deadline IS NOT NULL AND rc.deadline != ''"""
+       WHERE rc.deadline IS NOT NULL AND rc.deadline != '' AND g.status = 'open'
+       ORDER BY rc.deadline"""
 )
 overdue = [
     t for t in open_tasks if t["due_date"] and t["due_date"] < date.today()
@@ -94,8 +101,9 @@ def severity_bar(rows: list[dict], sev_field: str, group_field: str, title: str)
     df[group_field] = df[group_field].fillna("unrouted")
     pivot = df.pivot_table(index=group_field, columns=sev_field, aggfunc="size", fill_value=0)
     ordered_cols = [s for s in ["critical", "high", "medium", "low"] if s in pivot.columns]
+    palette = {"critical": "#d62728", "high": "#ff7f0e", "medium": "#ffdd57", "low": "#2ca02c"}
     st.markdown(f"**{title}**")
-    st.bar_chart(pivot[ordered_cols], color=["#d62728", "#ff7f0e", "#ffdd57", "#2ca02c"][: len(ordered_cols)])
+    st.bar_chart(pivot[ordered_cols], color=[palette[s] for s in ordered_cols])
 
 
 # Per-change rollup used by several lenses.

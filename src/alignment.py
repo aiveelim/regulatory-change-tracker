@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 from . import db
+from .workflow import LEAD_ROLE
+
+
+def _require_lead(actor: str, action: str) -> None:
+    if actor != LEAD_ROLE:
+        raise PermissionError(f"Only the Compliance Lead can {action}.")
 
 
 def route_departments(change_id: str, actor: str = "system", top_n: int = 4) -> list[dict]:
@@ -78,25 +84,28 @@ def route_departments(change_id: str, actor: str = "system", top_n: int = 4) -> 
 
 
 def set_alignment_status(alignment_id: str, status: str, actor: str) -> None:
-    db.x("UPDATE alignments SET status = ? WHERE id = ?", [status, alignment_id])
-    row = db.q(
-        """SELECT a.change_id, d.name, d.compliance_team FROM alignments a
-           JOIN departments d ON d.id = a.department_id WHERE a.id = ?""",
-        [alignment_id],
-    )[0]
-    db.audit(actor, "alignment", alignment_id, f"alignment_{status}", row["name"])
-    if status == "confirmed":
-        change = db.q("SELECT title FROM changes WHERE id = ?", [row["change_id"]])[0]
-        db.notify(
-            row["name"],
-            row["compliance_team"],
-            f"Regulatory change assigned to your department: {change['title']}",
-            row["change_id"],
-        )
+    _require_lead(actor, "confirm or reject department routing")
+    with db.tx():
+        db.x("UPDATE alignments SET status = ? WHERE id = ?", [status, alignment_id])
+        row = db.q(
+            """SELECT a.change_id, d.name, d.compliance_team FROM alignments a
+               JOIN departments d ON d.id = a.department_id WHERE a.id = ?""",
+            [alignment_id],
+        )[0]
+        db.audit(actor, "alignment", alignment_id, f"alignment_{status}", row["name"])
+        if status == "confirmed":
+            change = db.q("SELECT title FROM changes WHERE id = ?", [row["change_id"]])[0]
+            db.notify(
+                row["name"],
+                row["compliance_team"],
+                f"Regulatory change assigned to your department: {change['title']}",
+                row["change_id"],
+            )
 
 
 def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
     """Accept a recommendation and convert it into a pre-assigned task."""
+    _require_lead(actor, "accept a recommendation")
     rec = db.q("SELECT * FROM recommendations WHERE id = ?", [rec_id])[0]
     gap = db.q("SELECT * FROM gaps WHERE id = ?", [rec["gap_id"]])[0]
 
@@ -131,56 +140,61 @@ def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
         task_description += "\n\nChanges required by the regulatory update:\n" + "\n".join(lines)
 
     task_id = db.new_id()
-    db.x(
-        """INSERT INTO tasks (id, change_id, gap_id, recommendation_id, title, description,
-           owner, department_id, due_date, status, waive_reason, evidence, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', NULL, NULL, ?, ?)""",
-        [
-            task_id,
-            rec["change_id"],
-            rec["gap_id"],
-            rec_id,
-            f"[{gap['category']}] {gap['description'][:80]}",
-            task_description,
-            owner,
-            dep_id,
-            due_date,
-            db.now(),
-            db.now(),
-        ],
-    )
-    db.x("UPDATE recommendations SET status = 'converted' WHERE id = ?", [rec_id])
-    db.x("UPDATE gaps SET department_id = COALESCE(department_id, ?) WHERE id = ?", [dep_id, rec["gap_id"]])
-    db.audit(actor, "recommendation", rec_id, "accepted_converted", f"task {task_id} assigned to {owner}")
-    if dep:
-        change = db.q("SELECT title FROM changes WHERE id = ?", [rec["change_id"]])[0]
-        db.notify(
-            dep[0]["name"],
-            dep[0]["compliance_team"],
-            f"New remediation task for {owner}: {rec['description'][:120]} (from: {change['title'][:80]})",
-            rec["change_id"],
+    with db.tx():
+        db.x(
+            """INSERT INTO tasks (id, change_id, gap_id, recommendation_id, title, description,
+               owner, department_id, due_date, status, waive_reason, evidence, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', NULL, NULL, ?, ?)""",
+            [
+                task_id,
+                rec["change_id"],
+                rec["gap_id"],
+                rec_id,
+                f"[{gap['category']}] {gap['description'][:80]}",
+                task_description,
+                owner,
+                dep_id,
+                due_date,
+                db.now(),
+                db.now(),
+            ],
         )
+        db.x("UPDATE recommendations SET status = 'converted' WHERE id = ?", [rec_id])
+        db.x("UPDATE gaps SET department_id = COALESCE(department_id, ?) WHERE id = ?", [dep_id, rec["gap_id"]])
+        db.audit(actor, "recommendation", rec_id, "accepted_converted", f"task {task_id} assigned to {owner}")
+        if dep:
+            change = db.q("SELECT title FROM changes WHERE id = ?", [rec["change_id"]])[0]
+            db.notify(
+                dep[0]["name"],
+                dep[0]["compliance_team"],
+                f"New remediation task for {owner}: {rec['description'][:120]} (from: {change['title'][:80]})",
+                rec["change_id"],
+            )
     return task_id
 
 
 def reject_recommendation(rec_id: str, reason: str, actor: str) -> None:
-    db.x(
-        "UPDATE recommendations SET status = 'rejected', reject_reason = ? WHERE id = ?",
-        [reason, rec_id],
-    )
-    rec = db.q("SELECT gap_id FROM recommendations WHERE id = ?", [rec_id])[0]
-    open_recs = db.q(
-        "SELECT count(*) AS n FROM recommendations WHERE gap_id = ? AND status IN ('proposed','accepted','converted')",
-        [rec["gap_id"]],
-    )[0]["n"]
-    if open_recs == 0:
-        db.x("UPDATE gaps SET status = 'closed' WHERE id = ?", [rec["gap_id"]])
-    db.audit(actor, "recommendation", rec_id, "rejected", reason)
+    _require_lead(actor, "reject a recommendation")
+    with db.tx():
+        db.x(
+            "UPDATE recommendations SET status = 'rejected', reject_reason = ? WHERE id = ?",
+            [reason, rec_id],
+        )
+        rec = db.q("SELECT gap_id FROM recommendations WHERE id = ?", [rec_id])[0]
+        open_recs = db.q(
+            "SELECT count(*) AS n FROM recommendations WHERE gap_id = ? AND status IN ('proposed','converted')",
+            [rec["gap_id"]],
+        )[0]["n"]
+        if open_recs == 0:
+            db.x("UPDATE gaps SET status = 'closed' WHERE id = ?", [rec["gap_id"]])
+        db.audit(actor, "recommendation", rec_id, "rejected", reason)
 
 
 def edit_recommendation(rec_id: str, description: str, effort: str, actor: str) -> None:
-    db.x(
-        "UPDATE recommendations SET description = ?, effort = ? WHERE id = ?",
-        [description, effort, rec_id],
-    )
-    db.audit(actor, "recommendation", rec_id, "edited", description[:120])
+    _require_lead(actor, "edit a recommendation")
+    with db.tx():
+        db.x(
+            "UPDATE recommendations SET description = ?, effort = ? WHERE id = ?",
+            [description, effort, rec_id],
+        )
+        db.audit(actor, "recommendation", rec_id, "edited", description[:120])

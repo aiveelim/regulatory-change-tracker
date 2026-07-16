@@ -185,100 +185,131 @@ def _persist(
     tier1_candidates: list[dict],
     departments: list[dict],
 ) -> str:
-    # Replace any previous tier2/fixture assessment.
-    old = db.q(
-        "SELECT id FROM assessments WHERE change_id = ? AND tier IN ('tier2','fixture')", [change_id]
-    )
-    for o in old:
-        db.x("DELETE FROM assessment_controls WHERE assessment_id = ?", [o["id"]])
-        db.x("DELETE FROM assessments WHERE id = ?", [o["id"]])
-    db.x("DELETE FROM alignments WHERE change_id = ? AND status = 'suggested'", [change_id])
-    db.x(
-        "DELETE FROM recommendations WHERE change_id = ? AND status = 'proposed'", [change_id]
-    )
-    db.x(
-        "DELETE FROM gaps WHERE change_id = ? AND id NOT IN (SELECT gap_id FROM recommendations WHERE change_id = ? AND status != 'proposed')",
-        [change_id, change_id],
-    )
-    db.x(
-        "DELETE FROM required_changes WHERE change_id = ? AND gap_id NOT IN (SELECT id FROM gaps WHERE change_id = ?)",
-        [change_id, change_id],
-    )
-
-    assessment_id = db.new_id()
-    db.x(
-        "INSERT INTO assessments VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?)",
-        [
-            assessment_id,
-            change_id,
-            result.summary,
-            result.severity,
-            tier,
-            model_used,
-            usage[0],
-            usage[1],
-            db.now(),
-        ],
-    )
-
-    code_to_candidate = {c["code"]: c for c in tier1_candidates}
-    for link in result.control_links:
-        cand = code_to_candidate.get(link.control_code)
-        if cand is None:
-            row = db.q("SELECT id, code FROM controls WHERE code = ?", [link.control_code])
-            if not row:
-                continue
-            control_id, t1, boost, comb = row[0]["id"], None, None, None
-        else:
-            control_id = cand["control_id"]
-            t1, boost, comb = cand["tier1_score"], cand["rule_boost"], cand["combined_score"]
+    with db.tx():
+        # Replace the previous tier2/fixture assessment and its *suggested*
+        # links; human-reviewed (confirmed/rejected) links are preserved.
+        old = db.q(
+            "SELECT id FROM assessments WHERE change_id = ? AND tier IN ('tier2','fixture')",
+            [change_id],
+        )
+        for o in old:
+            db.x(
+                "DELETE FROM assessment_controls WHERE assessment_id = ? AND status = 'suggested'",
+                [o["id"]],
+            )
+            db.x("DELETE FROM assessments WHERE id = ?", [o["id"]])
+        db.x("DELETE FROM alignments WHERE change_id = ? AND status = 'suggested'", [change_id])
         db.x(
-            "INSERT INTO assessment_controls VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'suggested')",
-            [db.new_id(), assessment_id, change_id, control_id, t1, boost, comb, link.rationale],
+            "DELETE FROM recommendations WHERE change_id = ? AND status = 'proposed'", [change_id]
+        )
+        db.x(
+            "DELETE FROM gaps WHERE change_id = ? AND id NOT IN (SELECT gap_id FROM recommendations WHERE change_id = ? AND status != 'proposed')",
+            [change_id, change_id],
+        )
+        db.x(
+            "DELETE FROM required_changes WHERE change_id = ? AND gap_id NOT IN (SELECT id FROM gaps WHERE change_id = ?)",
+            [change_id, change_id],
         )
 
-    name_to_dep = {d["name"]: d for d in departments}
-    for sug in result.departments:
-        dep = name_to_dep.get(sug.department)
-        if dep is None:
-            continue
+        assessment_id = db.new_id()
         db.x(
-            "INSERT INTO alignments VALUES (?, ?, ?, ?, ?, 'suggested')",
-            [db.new_id(), change_id, dep["id"], 0.9, sug.rationale],
-        )
-
-    for gap in result.gaps:
-        gap_id = db.new_id()
-        db.x(
-            "INSERT INTO gaps VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'open')",
+            "INSERT INTO assessments VALUES (?, ?, ?, ?, ?, ?, ?, ?, FALSE, ?)",
             [
-                gap_id,
+                assessment_id,
                 change_id,
-                gap.category,
-                gap.severity,
-                gap.requirement,
-                gap.current_state,
-                gap.description,
+                result.summary,
+                result.severity,
+                tier,
+                model_used,
+                usage[0],
+                usage[1],
+                db.now(),
             ],
         )
-        for rc in gap.required_changes:
-            db.x(
-                "INSERT INTO required_changes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                [
-                    db.new_id(),
-                    gap_id,
-                    change_id,
-                    rc.change_type,
-                    rc.target,
-                    rc.description,
-                    rc.regulatory_reference or None,
-                    rc.deadline or None,
-                ],
-            )
+        # Re-home reviewed links whose assessment row was just deleted.
         db.x(
-            "INSERT INTO recommendations VALUES (?, ?, ?, ?, ?, 'proposed', NULL)",
-            [db.new_id(), gap_id, change_id, gap.recommendation.description, gap.recommendation.effort],
+            """UPDATE assessment_controls SET assessment_id = ? WHERE change_id = ?
+               AND assessment_id NOT IN (SELECT id FROM assessments WHERE change_id = ?)""",
+            [assessment_id, change_id, change_id],
         )
 
-    db.x("UPDATE changes SET priority = ? WHERE id = ?", [result.severity, change_id])
+        # Upsert LLM control links: never duplicate a control already linked
+        # (tier1 suggestion or human-reviewed row).
+        existing = {
+            r["control_id"]: r
+            for r in db.q("SELECT * FROM assessment_controls WHERE change_id = ?", [change_id])
+        }
+        code_to_candidate = {c["code"]: c for c in tier1_candidates}
+        for link in result.control_links:
+            cand = code_to_candidate.get(link.control_code)
+            if cand is None:
+                row = db.q("SELECT id, code FROM controls WHERE code = ?", [link.control_code])
+                if not row:
+                    continue
+                control_id, t1, boost, comb = row[0]["id"], None, None, None
+            else:
+                control_id = cand["control_id"]
+                t1, boost, comb = cand["tier1_score"], cand["rule_boost"], cand["combined_score"]
+            prior = existing.get(control_id)
+            if prior is not None:
+                if prior["status"] == "suggested":
+                    db.x(
+                        "UPDATE assessment_controls SET assessment_id = ?, rationale = ? WHERE id = ?",
+                        [assessment_id, link.rationale, prior["id"]],
+                    )
+                continue  # reviewed rows keep the human decision untouched
+            db.x(
+                "INSERT INTO assessment_controls VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'suggested')",
+                [db.new_id(), assessment_id, change_id, control_id, t1, boost, comb, link.rationale],
+            )
+
+        # Suggest departments the change doesn't already have (any status).
+        aligned = {
+            a["department_id"]
+            for a in db.q("SELECT department_id FROM alignments WHERE change_id = ?", [change_id])
+        }
+        name_to_dep = {d["name"]: d for d in departments}
+        for sug in result.departments:
+            dep = name_to_dep.get(sug.department)
+            if dep is None or dep["id"] in aligned:
+                continue
+            db.x(
+                "INSERT INTO alignments VALUES (?, ?, ?, ?, ?, 'suggested')",
+                [db.new_id(), change_id, dep["id"], 0.9, sug.rationale],
+            )
+
+        for gap in result.gaps:
+            gap_id = db.new_id()
+            db.x(
+                "INSERT INTO gaps VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'open')",
+                [
+                    gap_id,
+                    change_id,
+                    gap.category,
+                    gap.severity,
+                    gap.requirement,
+                    gap.current_state,
+                    gap.description,
+                ],
+            )
+            for rc in gap.required_changes:
+                db.x(
+                    "INSERT INTO required_changes VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        db.new_id(),
+                        gap_id,
+                        change_id,
+                        rc.change_type,
+                        rc.target,
+                        rc.description,
+                        rc.regulatory_reference or None,
+                        rc.deadline or None,
+                    ],
+                )
+            db.x(
+                "INSERT INTO recommendations VALUES (?, ?, ?, ?, ?, 'proposed', NULL)",
+                [db.new_id(), gap_id, change_id, gap.recommendation.description, gap.recommendation.effort],
+            )
+
+        db.x("UPDATE changes SET priority = ? WHERE id = ?", [result.severity, change_id])
     return assessment_id

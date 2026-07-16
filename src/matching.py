@@ -104,47 +104,68 @@ def score_change(change_id: str, top_n: int = 8) -> dict:
     elif top_score >= TIER2_THRESHOLD:
         severity = "medium"
 
-    # Persist a tier1 assessment + suggested control links (replace previous tier1 run).
-    old = db.q("SELECT id FROM assessments WHERE change_id = ? AND tier = 'tier1'", [change_id])
-    for o in old:
-        db.x("DELETE FROM assessment_controls WHERE assessment_id = ?", [o["id"]])
-        db.x("DELETE FROM assessments WHERE id = ?", [o["id"]])
+    # Persist a tier1 assessment + suggested control links. Previous tier1
+    # suggestions are replaced, but human-reviewed (confirmed/rejected) links
+    # are preserved and re-attached to the new assessment.
+    with db.tx():
+        old = db.q("SELECT id FROM assessments WHERE change_id = ? AND tier = 'tier1'", [change_id])
+        for o in old:
+            db.x(
+                "DELETE FROM assessment_controls WHERE assessment_id = ? AND status = 'suggested'",
+                [o["id"]],
+            )
+            db.x("DELETE FROM assessments WHERE id = ?", [o["id"]])
 
-    assessment_id = db.new_id()
-    db.x(
-        "INSERT INTO assessments VALUES (?, ?, ?, ?, 'tier1', ?, 0, 0, FALSE, ?)",
-        [
-            assessment_id,
-            change_id,
-            f"Tier 1 semantic match. Rule tags fired: {', '.join(sorted(tag_names)) or 'none'}.",
-            severity,
-            MODEL_NAME,
-            db.now(),
-        ],
-    )
-    for c in candidates:
+        assessment_id = db.new_id()
         db.x(
-            "INSERT INTO assessment_controls VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'suggested')",
+            "INSERT INTO assessments VALUES (?, ?, ?, ?, 'tier1', ?, 0, 0, FALSE, ?)",
             [
-                db.new_id(),
                 assessment_id,
                 change_id,
-                c["id"],
-                round(float(c["sim"]), 4),
-                round(c["boost"], 4),
-                round(c["combined"], 4),
-                f"Semantic similarity {c['sim']:.2f}" + (f" + rule boost {c['boost']:.2f}" if c["boost"] else ""),
+                f"Tier 1 semantic match. Rule tags fired: {', '.join(sorted(tag_names)) or 'none'}.",
+                severity,
+                MODEL_NAME,
+                db.now(),
             ],
         )
+        # Re-home reviewed links whose assessment row was just deleted.
+        db.x(
+            """UPDATE assessment_controls SET assessment_id = ? WHERE change_id = ?
+               AND assessment_id NOT IN (SELECT id FROM assessments WHERE change_id = ?)""",
+            [assessment_id, change_id, change_id],
+        )
+        linked = {
+            r["control_id"]
+            for r in db.q(
+                "SELECT control_id FROM assessment_controls WHERE change_id = ?", [change_id]
+            )
+        }
+        for c in candidates:
+            if c["id"] in linked:
+                continue  # already linked (reviewed, or suggested by Tier 2)
+            db.x(
+                "INSERT INTO assessment_controls VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'suggested')",
+                [
+                    db.new_id(),
+                    assessment_id,
+                    change_id,
+                    c["id"],
+                    round(float(c["sim"]), 4),
+                    round(c["boost"], 4),
+                    round(c["combined"], 4),
+                    f"Semantic similarity {c['sim']:.2f}"
+                    + (f" + rule boost {c['boost']:.2f}" if c["boost"] else ""),
+                ],
+            )
 
-    db.x("UPDATE changes SET priority = ? WHERE id = ?", [severity, change_id])
-    db.audit(
-        "tier1-matcher",
-        "change",
-        change_id,
-        "tier1_scored",
-        f"top score {top_score:.2f}, severity {severity}, tags: {', '.join(sorted(tag_names)) or 'none'}",
-    )
+        db.x("UPDATE changes SET priority = ? WHERE id = ?", [severity, change_id])
+        db.audit(
+            "tier1-matcher",
+            "change",
+            change_id,
+            "tier1_scored",
+            f"top score {top_score:.2f}, severity {severity}, tags: {', '.join(sorted(tag_names)) or 'none'}",
+        )
 
     return {
         "assessment_id": assessment_id,

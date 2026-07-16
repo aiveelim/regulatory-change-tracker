@@ -29,8 +29,10 @@ if not rows:
 change = rows[0]
 
 st.title(change["title"])
-st.markdown(f"{status_label(change['status'])} · {severity_badge(change['priority'])} · "
-            f"[source]({change['source_url']})")
+# Only render feed-supplied URLs as links when they use a safe scheme.
+url = change["source_url"] or ""
+source_part = f" · [source]({url})" if url.startswith(("http://", "https://")) else ""
+st.markdown(f"{status_label(change['status'])} · {severity_badge(change['priority'])}{source_part}")
 
 # ---- Lifecycle actions -------------------------------------------------------
 progress = workflow.change_progress(change_id)
@@ -144,7 +146,12 @@ with tab_align:
 
 # ---- Gaps & recommendations ---------------------------------------------------
 with tab_gaps:
-    gaps = db.q("SELECT * FROM gaps WHERE change_id = ? ORDER BY severity DESC", [change_id])
+    gaps = db.q(
+        """SELECT * FROM gaps WHERE change_id = ?
+           ORDER BY CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+                    WHEN 'medium' THEN 2 ELSE 3 END""",
+        [change_id],
+    )
     if not gaps:
         st.info("No gaps identified yet. Run the Tier 2 assessment to generate the gap analysis.")
 
@@ -219,24 +226,33 @@ with tab_tasks:
            WHERE t.change_id = ? ORDER BY t.created_at""",
         [change_id],
     )
+
+    @st.dialog("Waive task")
+    def waive_task_dialog(task_id: str):
+        st.caption("Waiving closes the task without doing the work. The reason is recorded in the audit trail.")
+        reason = st.text_input("Waive reason (required)")
+        if st.button("Waive task", type="primary", disabled=not reason):
+            workflow.set_task_status(task_id, "waived", actor, reason)
+            st.rerun()
+
     for t in tasks:
         with st.container(border=True):
             left, mid, r = st.columns([5, 3, 3])
             left.markdown(f"**{t['title']}**  \n{t['description'] or ''}")
             mid.markdown(f"👤 {t['owner']} · {t['department'] or '-'}  \nstatus: `{t['status']}`")
+            # Waiving happens via the Lead-only button below, not the selector.
+            options = [s for s in workflow.TASK_STATUSES if s != "waived" or s == t["status"]]
             new_status = r.selectbox(
-                "Set status", workflow.TASK_STATUSES,
-                index=workflow.TASK_STATUSES.index(t["status"]),
+                "Set status", options,
+                index=options.index(t["status"]),
                 key=f"ts_{t['id']}", label_visibility="collapsed",
             )
             if new_status != t["status"]:
-                note = ""
-                if new_status == "waived":
-                    note = r.text_input("Waive reason", key=f"wr_{t['id']}")
-                    if not note:
-                        st.stop()
-                workflow.set_task_status(t["id"], new_status, actor, note)
+                workflow.set_task_status(t["id"], new_status, actor)
                 st.rerun()
+            if is_lead and t["status"] not in ("done", "waived"):
+                if r.button("🏳️ Waive", key=f"waive_{t['id']}"):
+                    waive_task_dialog(t["id"])
 
     with st.expander("➕ Add ad-hoc task"):
         title = st.text_input("Task title", key="new_task_title")

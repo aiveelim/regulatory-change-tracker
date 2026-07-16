@@ -135,8 +135,8 @@ with tab_lead:
   only `new` items awaiting triage.
 - Missed something in the feeds? **➕ Add change manually** pastes a publication in;
   it is deduplicated, stored and Tier 1-scored immediately.
-- Feeds auto-poll at most every 30 minutes. To force a fetch, use
-  **🔄 Poll sources now** on the **Sources** page.
+- Feeds auto-poll when the **Sources** page is visited (throttled to once per
+  30 minutes). To force a fetch, use **🔄 Poll sources now** on that page.
 """
         )
 
@@ -191,7 +191,8 @@ with tab_lead:
   (with regulatory references and deadlines where stated).
 - For every recommendation, choose exactly one:
   - **✔ Accept** - a remediation task is created automatically, pre-assigned to the
-    head of the department that owns the affected control.
+    head of the change's top confirmed department (falling back to the highest-confidence
+    suggested one).
   - **✏️ Edit** - adjust the wording or the effort estimate (small / medium / large)
     before accepting.
   - **✖ Reject** - a written reason is mandatory and recorded in the audit trail.
@@ -206,9 +207,9 @@ with tab_lead:
 - Track work on the change's *Tasks* tab, or firm-wide on the **Remediation Board**.
 - Add **ad-hoc tasks** (Tasks tab → *➕ Add ad-hoc task*) where remediation needs
   work beyond the recommendations.
-- **Waiving** a task is done from the change's *Tasks* tab and requires a documented
-  reason; treat it as a Compliance Lead decision. (The Remediation Board deliberately
-  offers no waive move.)
+- **Waiving** a task is done with the **🏳️ Waive** button on the change's *Tasks*
+  tab - Compliance Lead only, with a mandatory documented reason (both enforced).
+  The Remediation Board deliberately offers no waive move.
 - Once every task is `done` or `waived`, click **Move to compliant**. The change
   closes with its complete history on the *Audit trail* tab.
 """
@@ -233,7 +234,7 @@ with tab_owner:
     st.markdown(
         "You execute the remediation. Tasks arrive **pre-assigned**: when the "
         "Compliance Lead accepts a recommendation, a task is created for the head of "
-        "the department that owns the affected control."
+        "the department confirmed as responsible for the change."
     )
 
     st.success(
@@ -284,9 +285,9 @@ with tab_owner:
 - **Lifecycle transitions** on the change (triage, dismiss, move to compliant) are
   Compliance Lead actions - the buttons only render for that role.
 - **Accepting, editing or rejecting recommendations** is a Compliance Lead decision.
-- **Waiving** a task is treated as a Compliance Lead decision with a mandatory
-  documented reason - if you believe a task should be waived, raise it rather than
-  marking it done.
+- **Waiving** a task requires the Compliance Lead role and a documented reason -
+  both are enforced by the app. If you believe a task should be waived, raise it
+  with the Lead rather than marking it done.
 """
         )
 
@@ -343,8 +344,7 @@ with tab_dept:
 2. When the Compliance Lead **confirms** a routing, a notification is issued to your
    department's compliance team - visible in the sidebar under **🔔 Notifications**.
 3. When a recommendation is **accepted**, the resulting task arrives pre-assigned to
-   your department head, because each control in the library is owned by a
-   department.
+   your department head when yours is the top confirmed department for the change.
 """
         )
 
@@ -372,8 +372,9 @@ with tab_system:
     st.markdown(
         """
 #### What runs automatically
-1. **Polling** - configured FCA RSS feeds and page monitors are polled automatically
-   at most every 30 minutes (and on demand from the Sources page).
+1. **Polling** - configured FCA RSS feeds and page monitors are polled when the
+   Sources page is visited, throttled to once per 30 minutes (or on demand via
+   **Poll now**).
 2. **Dedupe** - each item is hashed (SHA-256 of title + summary + URL); re-polls
    never create duplicate changes.
 3. **Tier 1 scoring (free)** - every new change is embedded in-process (Model2Vec)
@@ -427,7 +428,7 @@ with st.expander("🔐 Who can do what - permissions at a glance"):
 | Accept / edit / reject recommendations | ✅ | 👁 view only |
 | Run Tier 1 / Tier 2 assessment | ✅ | ✅ |
 | Change a task's status (open / in progress / blocked / done) | ✅ | ✅ |
-| Waive a task (reason mandatory) | ✅ | policy: raise with the Lead |
+| Waive a task (reason mandatory) | ✅ | ❌ (enforced) |
 | Add an ad-hoc task | ✅ | ✅ |
 | Edit the controls library | ✅ | ✅ |
 | Poll sources / reset the database | ✅ | ✅ |
@@ -452,7 +453,7 @@ with st.expander("📚 Glossary"):
 | **Required change** | A specific, referenced obligation inside a gap (often with a regulatory deadline) |
 | **Recommendation** | A proposed remediation for a gap; `proposed` → accepted (becomes a task), edited then accepted, or rejected with a reason |
 | **Task** | A unit of remediation work: `open` → `in_progress` → (`blocked`) → `done`, or `waived` with a reason |
-| **Waive** | Closing a task without doing it, with a mandatory documented reason |
+| **Waive** | Closing a task without doing it - Compliance Lead only, with a mandatory documented reason |
 | **Severity** | 🟢 low · 🟡 medium · 🟠 high · 🔴 critical |
 | **Audit trail** | Append-only log of every action: actor, action, detail, timestamp - shown on each change's *Audit trail* tab |
 """
@@ -486,9 +487,9 @@ If it's still missing, add it with **➕ Add change manually** on the Inbox.
 Dismissed isn't final: open the change and move it back to *new* (Compliance Lead).
 
 **Why did a task appear assigned to me?**
-The Compliance Lead accepted a recommendation on a gap affecting a control your
-department owns - tasks are pre-assigned to the owning department's head. Click
-**Open change** on the task card for the full context.
+The Compliance Lead accepted a recommendation on a change routed to your
+department - tasks are pre-assigned to the head of the change's top confirmed
+department. Click **Open change** on the task card for the full context.
 
 **Where do I see who did what?**
 Every change has an *Audit trail* tab listing every action with actor, detail and

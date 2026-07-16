@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import threading
 import uuid
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,8 @@ DB_PATH = DATA_DIR / "tracker.duckdb"
 
 EMBED_DIM = 256  # minishlab/potion-base-8M output dimension
 
-_lock = threading.Lock()
+# RLock so q()/x() can be called from inside a tx() block on the same thread.
+_lock = threading.RLock()
 _conn: duckdb.DuckDBPyConnection | None = None
 
 SCHEMA = f"""
@@ -69,7 +71,7 @@ CREATE TABLE IF NOT EXISTS changes (
     raw_text TEXT,
     content_hash TEXT UNIQUE,
     status TEXT NOT NULL DEFAULT 'new', -- new|triaged|assessing|aligning|remediating|compliant|dismissed
-    priority TEXT,                      -- low|medium|high
+    priority TEXT,                      -- low|medium|high|critical
     jurisdiction TEXT DEFAULT 'UK',
     fixture_key TEXT,                   -- links to canned assessment for offline demo
     created_at TIMESTAMP,
@@ -139,7 +141,7 @@ CREATE TABLE IF NOT EXISTS recommendations (
     change_id TEXT NOT NULL,
     description TEXT NOT NULL,
     effort TEXT,                        -- small|medium|large
-    status TEXT NOT NULL DEFAULT 'proposed', -- proposed|accepted|rejected|converted
+    status TEXT NOT NULL DEFAULT 'proposed', -- proposed|converted|rejected
     reject_reason TEXT
 );
 
@@ -226,6 +228,24 @@ def x(sql: str, params: list | tuple = ()) -> None:
         conn.execute(sql, list(params))
 
 
+@contextmanager
+def tx():
+    """Run a group of statements atomically.
+
+    Holds the connection lock for the duration, so nested q()/x() calls from
+    the same thread join the transaction and other threads wait.
+    """
+    conn = get_conn()
+    with _lock:
+        conn.execute("BEGIN TRANSACTION")
+        try:
+            yield
+            conn.execute("COMMIT")
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+
+
 def audit(actor: str, entity_type: str, entity_id: str, action: str, detail: str = "") -> None:
     x(
         "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -254,9 +274,14 @@ def seed(embed_fn) -> None:
     embed_fn: callable(list[str]) -> list[list[float]] used to compute
     embeddings at seed time (injected to keep db.py model-free).
     """
-    if is_seeded():
-        return
+    with _lock:
+        # Re-check under the lock so concurrent bootstraps cannot double-seed.
+        if is_seeded():
+            return
+        _seed_locked(embed_fn)
 
+
+def _seed_locked(embed_fn) -> None:
     for s in load_fixture("sources.json"):
         x(
             "INSERT INTO sources VALUES (?, ?, ?, ?, NULL, NULL)",

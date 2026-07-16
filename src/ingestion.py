@@ -27,7 +27,7 @@ def add_change(
     actor: str = "system",
 ) -> str | None:
     """Insert a change if its content hash is new. Returns change id or None if duplicate."""
-    h = content_hash(title, summary or "", source_url or "")
+    h = content_hash(title, summary or "", raw_text or "", source_url or "")
     if db.q("SELECT id FROM changes WHERE content_hash = ?", [h]):
         return None
     change_id = db.new_id()
@@ -94,10 +94,14 @@ def _poll_rss(source: dict, limit: int) -> int:
         link = getattr(entry, "link", source["url"])
         published = None
         if getattr(entry, "published_parsed", None):
-            import time as _time
-            from datetime import datetime
+            import calendar
+            from datetime import UTC, datetime
 
-            published = datetime.fromtimestamp(_time.mktime(entry.published_parsed))
+            # published_parsed is a UTC struct_time: use timegm, not mktime
+            # (mktime would misread it as local time). Stored naive-UTC like db.now().
+            published = datetime.fromtimestamp(
+                calendar.timegm(entry.published_parsed), tz=UTC
+            ).replace(tzinfo=None)
         cid = add_change(
             title=title,
             summary=summary[:2000],

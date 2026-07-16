@@ -22,7 +22,8 @@ gaps = db.q(
     JOIN changes ch ON ch.id = g.change_id
     LEFT JOIN departments d ON d.id = g.department_id
     LEFT JOIN recommendations r ON r.gap_id = g.id
-    ORDER BY g.severity DESC, ch.title
+    ORDER BY CASE g.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+             WHEN 'medium' THEN 2 ELSE 3 END, ch.title
     """
 )
 
@@ -31,7 +32,7 @@ dep_names = sorted({g["department"] for g in gaps if g["department"]})
 f_dep = c1.multiselect("Department", dep_names)
 f_cat = c2.multiselect("Category", ["process", "workflow", "tooling", "control"])
 f_sev = c3.multiselect("Severity", ["low", "medium", "high", "critical"])
-f_rec = c4.multiselect("Recommendation status", ["proposed", "accepted", "converted", "rejected"])
+f_rec = c4.multiselect("Recommendation status", ["proposed", "converted", "rejected"])
 
 filtered = [
     g for g in gaps

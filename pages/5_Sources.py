@@ -12,8 +12,9 @@ actor = sidebar()
 
 st.title("📶 Regulatory sources")
 st.caption(
-    "Configured UK FCA sources. Live polling runs automatically at most every 30 minutes; "
-    "use Poll now to force a fetch. Bundled fixture items keep the demo working offline."
+    "Configured UK FCA sources. Sources auto-poll when this page is visited (throttled to "
+    "once per 30 minutes); use Poll now to force a fetch. Bundled fixture items keep the "
+    "demo working offline."
 )
 
 col1, col2 = st.columns([1, 1])
@@ -58,8 +59,20 @@ st.dataframe(
 
 st.subheader("Database")
 st.caption("The DuckDB file is ephemeral on Streamlit Cloud and re-seeds automatically on cold start.")
+
+
+@st.dialog("Reset database?")
+def reset_dialog():
+    st.warning(
+        "This permanently deletes every change, assessment, gap, task, notification and "
+        "the full audit history, then re-seeds from fixtures."
+    )
+    if st.button("Yes, reset everything", type="primary"):
+        db.reset()
+        st.cache_resource.clear()
+        st.cache_data.clear()
+        st.rerun()
+
+
 if st.button("♻️ Reset database (re-seed from fixtures)"):
-    db.reset()
-    st.cache_resource.clear()
-    st.cache_data.clear()
-    st.rerun()
+    reset_dialog()
