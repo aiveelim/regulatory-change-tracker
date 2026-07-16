@@ -35,6 +35,16 @@ pg = st.navigation(
                 title="Compliance dashboard",
                 icon=":material/monitoring:",
             ),
+            st.Page(
+                "pages/9_Team_Manager.py",
+                title="Team manager",
+                icon=":material/groups:",
+            ),
+            st.Page(
+                "pages/10_Internal_Audit.py",
+                title="Internal audit",
+                icon=":material/policy:",
+            ),
         ],
         "Reference & settings": [
             st.Page(
