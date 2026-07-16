@@ -42,8 +42,9 @@ digraph G {
     edge [fontname="Helvetica", fontsize=9];
 
     subgraph cluster_ingest {
-        label="Ingestion"; style=rounded; color="#b8c8e0";
-        rss [label="FCA RSS feeds"];
+        label="Ingestion (UK + US venues)"; style=rounded; color="#b8c8e0";
+        rss [label="RSS feeds\\n(FCA, CFTC, NFA)"];
+        jsonapi [label="JSON listing APIs\\n(Federal Register, LME, CME, ICE)"];
         page [label="Page monitors"];
         manual [label="Manual entry"];
     }
@@ -60,7 +61,7 @@ digraph G {
     tasks [label="Pre-assigned\\nremediation tasks", fillcolor="#fdf2d0"];
     audit [label="Audit trail +\\nnotifications", fillcolor="#e8f5e9"];
 
-    rss -> dedupe; page -> dedupe; manual -> dedupe;
+    rss -> dedupe; jsonapi -> dedupe; page -> dedupe; manual -> dedupe;
     dedupe -> changes -> tier1 -> gate;
     gate -> tier2 [label="yes / user asks"];
     tier2 -> fixture [label="no API key", style=dashed];
@@ -80,8 +81,10 @@ with the database rebuilt from fixtures on cold start (ephemerality is a feature
 for a demo, a limitation for production - see the Productionisation tab).
 
 **Key flows.**
-1. **Ingest** - RSS/page polls and manual entries are hashed (SHA-256 of title +
-   summary + URL) so re-polling never duplicates a change.
+1. **Ingest** - RSS feeds, JSON listing APIs and page monitors across UK and US
+   venues (FCA, CFTC, NFA, LME, CME, ICE), plus manual entries, are hashed
+   (SHA-256 of title + summary + body text + URL) so re-polling never duplicates
+   a change.
 2. **Tier 1 (free)** - every change is embedded once and ranked against the
    control library *inside SQL* using `array_cosine_distance` on `FLOAT[256]`
    columns; regex rule tags add domain boosts (capped at +0.3).
@@ -130,6 +133,9 @@ with tab_models:
         else "🔴 no API key - Tier 2 falls back to curated fixture assessments (demo still works end-to-end)"}
 - **Model override:** set the `RCT_MODEL` environment variable (any Pydantic AI model string).
 - **Key resolution:** `OPENAI_API_KEY` env var, falling back to Streamlit secrets.
+- **Offline telemetry:** fixture assessments replay the representative token counts
+  captured when they were generated into `ai_usage`, so the cost dashboard stays
+  populated without a live key (the `generic` fallback reports zero spend).
 
 **Why a static embedding model for Tier 1?** Model2Vec distils a sentence
 transformer into a static token-vector lookup: no attention pass, no GPU, ~30 MB
@@ -305,7 +311,9 @@ with tab_cost:
 free model says it is worth it (combined score ≥ {matching.TIER2_THRESHOLD}) or a
 human explicitly asks, every call is metered per-token into `ai_usage`, and the
 sidebar shows the running spend so cost is visible in the product, not just in a
-billing console.
+billing console. Offline fixture assessments replay the representative spend
+captured when they were generated, so this telemetry stays meaningful without a
+live key.
 """
     )
 

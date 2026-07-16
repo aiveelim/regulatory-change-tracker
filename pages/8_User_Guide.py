@@ -133,9 +133,10 @@ with tab_lead:
     with st.expander("Step 1 - Monitor the inbox", expanded=False):
         st.markdown(
             """
-- The **Inbox** (default page) lists all changes in flight with their Tier 1 top score,
-  open gaps and open tasks. Use the **status filter** to focus on one stage - e.g.
-  only `new` items awaiting triage.
+- The **Inbox** (default page) lists all changes in flight with their jurisdiction,
+  category, Tier 1 top score, open gaps and open tasks. Use the **status,
+  jurisdiction and source filters** to focus - e.g. only `new` UK items awaiting
+  triage.
 - Missed something in the feeds? **➕ Add change manually** pastes a publication in;
   it is deduplicated, stored and Tier 1-scored immediately.
 - Feeds auto-poll when the **Sources** page is visited (throttled to once per
@@ -309,8 +310,8 @@ with tab_dash:
         """
 | Lens | Question it answers | What it shows |
 | --- | --- | --- |
-| **Chief Compliance Officer** | What is the firm's regulatory posture? | Active changes, high/critical count, open gaps, overdue tasks, compliance-readiness %, pipeline chart, gap severity by department, deadline table |
-| **Global Head of Compliance** | Which business areas carry the load? | Departments impacted, gaps/tasks by department, department scorecard with worst gap severity and overdue counts |
+| **Chief Compliance Officer** | What is the firm's regulatory posture, and what is the capability worth? | Active changes, high/critical count, open gaps, overdue tasks, compliance-readiness %, pipeline chart, gap severity by department, deadline table, plus an **ROI panel** (changes auto-triaged, AI assessments, analyst hours saved, AI spend, return on spend) |
+| **Global Head of Compliance** | Which business areas carry the load, and is the automation cost-efficient? | Departments impacted, gaps/tasks by department, department scorecard with worst gap severity and overdue counts, plus a **cost-efficiency panel** (analyst hours saved, AI spend, net value freed, return on spend) |
 | **Head of Compliance** | What is stuck and what needs a decision? | Untriaged changes, changes blocked at the review gate, per-change blocker list, deadline watch |
 | **Compliance Team Manager** | What does the team work on today? | Recommendation review queue (severity-ordered), team task queue with owner/status filters, workload-by-owner chart |
 """
@@ -320,9 +321,12 @@ with tab_dash:
         st.markdown(
             """
 - **CCO** - open the dashboard before a board or ExCo meeting; the *Where the risk
-  is concentrating* shortlist is what a board pack would lead with.
+  is concentrating* shortlist is what a board pack would lead with, and the *Return
+  on investment* panel is the answer to "what is this capability costing us and
+  what is it saving?" (figures are clearly-labelled illustrative estimates).
 - **Global Head** - scan the department scorecard weekly; a department with rising
-  open gaps and overdue tasks is where to add capacity.
+  open gaps and overdue tasks is where to add capacity, and the *cost-efficiency*
+  panel supports the case for redeploying analyst time freed by the automation.
 - **Head of Compliance** - work the pipeline daily: anything *untriaged* needs a
   triage decision, anything *blocked at the review gate* needs its recommendations
   reviewed, and the deadline watch flags dated regulatory obligations.
@@ -379,8 +383,8 @@ with tab_system:
 1. **Polling** - configured RSS feeds (FCA, CFTC, NFA), JSON listing APIs (LME,
    CME, ICE, Federal Register) and page monitors are polled when the Sources page
    is visited, throttled to once per 30 minutes (or on demand via **Poll now**).
-2. **Dedupe** - each item is hashed (SHA-256 of title + summary + URL); re-polls
-   never create duplicate changes.
+2. **Dedupe** - each item is hashed (SHA-256 of title + summary + body text + URL);
+   re-polls never create duplicate changes.
 3. **Tier 1 scoring (free)** - every new change is embedded in-process (Model2Vec)
    and ranked against the control library by cosine similarity, plus regex rule
    boosts for domain keywords. This sets the change's priority and the top score
@@ -414,7 +418,7 @@ follows the order you work a regulatory change; the other sections support that 
 
 | Page | What it's for | Used mostly by |
 | --- | --- | --- |
-| **1 · Triage inbox** (default page) | All changes in flight: status filter, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
+| **1 · Triage inbox** (default page) | All changes in flight: status / jurisdiction / source filters, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
 | **2 · Work on a change** | Take a single change end to end: Source, Assessment, Departments, Gaps & recommendations, Tasks, Audit trail | Everyone |
 | **3 · Review gaps** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
 | **4 · Track remediation** | Board of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
