@@ -15,11 +15,11 @@ from src.ingestion import add_change
 bootstrap()
 actor = sidebar()
 
-st.title("📡 Regulatory change inbox")
+st.title("📥 Triage inbox")
 st.caption(
-    "New and in-flight regulatory changes from the FCA, CFTC, NFA and the LME/CME/ICE "
-    "exchanges, scored by the Tier 1 semantic matcher. Open a change to assess impact, "
-    "align departments and track remediation."
+    "**Workflow step 1 of 4** - new and in-flight regulatory changes from the FCA, CFTC, "
+    "NFA and the LME/CME/ICE exchanges, scored by the Tier 1 semantic matcher. "
+    "Open a change to assess its impact, align departments and track remediation."
 )
 
 col_status, col_jur, col_src, col_add = st.columns([3, 1, 2, 1])

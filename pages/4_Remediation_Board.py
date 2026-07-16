@@ -8,8 +8,11 @@ from src.app_common import bootstrap, open_change, sidebar
 bootstrap()
 actor = sidebar()
 
-st.title("🛠️ Remediation board")
-st.caption("Tasks created from accepted recommendations, grouped by status.")
+st.title("🛠️ Track remediation")
+st.caption(
+    "**Workflow step 4 of 4** - remediation tasks created from accepted recommendations, "
+    "laid out as a board: Open, In progress, Blocked, Done, Waived."
+)
 
 TASKS_SQL = """SELECT t.*, ch.title AS change_title, d.name AS department FROM tasks t
        JOIN changes ch ON ch.id = t.change_id

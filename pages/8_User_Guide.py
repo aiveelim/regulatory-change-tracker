@@ -407,27 +407,37 @@ st.header("Reference")
 with st.expander("🗺️ Page map - what each page is for"):
     st.markdown(
         """
-The sidebar groups pages into two sections: **Workflow** (day-to-day lifecycle work,
-ordered to follow the lifecycle) and **Information** (read/learn).
+The sidebar groups pages into four sections. **Change workflow** is numbered 1-4 and
+follows the order you work a regulatory change; the other sections support that work.
 
-**Workflow**
-
-| Page | What it's for | Used mostly by |
-| --- | --- | --- |
-| 📡 **Inbox** (default page) | All changes in flight: status filter, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
-| 🔎 **Change Detail** | Work a single change end to end: Source, Assessment, Departments, Gaps & recommendations, Tasks, Audit trail | Everyone |
-| 🕳️ **Gap Register** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
-| 🛠️ **Remediation Board** | Kanban of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
-| 📊 **Compliance Dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
-| 🗂️ **Controls Library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
-| 📶 **Sources** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
-
-**Information**
+**Change workflow** - the day-to-day loop, in order
 
 | Page | What it's for | Used mostly by |
 | --- | --- | --- |
-| 📖 **User Guide** | This page | Everyone |
-| 🧱 **Implementation** | Architecture, AI pipeline, cost model, productionisation notes | Technical audiences |
+| **1 · Triage inbox** (default page) | All changes in flight: status filter, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
+| **2 · Work on a change** | Take a single change end to end: Source, Assessment, Departments, Gaps & recommendations, Tasks, Audit trail | Everyone |
+| **3 · Review gaps** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
+| **4 · Track remediation** | Board of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
+
+**Oversight**
+
+| Page | What it's for | Used mostly by |
+| --- | --- | --- |
+| **Compliance dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
+
+**Reference & settings**
+
+| Page | What it's for | Used mostly by |
+| --- | --- | --- |
+| **Controls library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
+| **Regulatory feeds** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
+
+**Help**
+
+| Page | What it's for | Used mostly by |
+| --- | --- | --- |
+| **User guide** | This page | Everyone |
+| **How it's built** | Architecture, AI pipeline, cost model, productionisation notes | Technical audiences |
 """
     )
 

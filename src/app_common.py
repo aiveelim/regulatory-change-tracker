@@ -47,7 +47,8 @@ def throttled_poll() -> list[dict]:
 
 def sidebar() -> str:
     """Common sidebar: role switcher, notifications, AI usage. Returns actor name."""
-    st.sidebar.title("Regulatory Change Tracker")
+    st.sidebar.divider()
+    st.sidebar.subheader("Regulatory Change Tracker")
     st.sidebar.caption("PoC for Regulated Financial Firm - FCA · CFTC · NFA · LME · CME · ICE")
     role = st.sidebar.radio("Acting as", ROLES, key="role")
 

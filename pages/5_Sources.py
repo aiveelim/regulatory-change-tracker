@@ -8,7 +8,7 @@ from src.app_common import bootstrap, sidebar, throttled_poll
 bootstrap()
 actor = sidebar()
 
-st.title("📶 Regulatory sources")
+st.title("📶 Regulatory feeds")
 st.caption(
     "Configured regulator and exchange sources: UK FCA, US CFTC/NFA, and LME/CME/ICE "
     "rule filings and disciplinary notices. Sources auto-poll when this page is visited "

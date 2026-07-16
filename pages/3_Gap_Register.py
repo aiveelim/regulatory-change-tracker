@@ -8,8 +8,11 @@ from src.app_common import bootstrap, open_change, severity_badge, sidebar
 bootstrap()
 actor = sidebar()
 
-st.title("🕳️ Gap register")
-st.caption("Every identified gap across all regulatory changes, with recommendation status.")
+st.title("🕳️ Review gaps")
+st.caption(
+    "**Workflow step 3 of 4** - every compliance gap identified across all regulatory "
+    "changes, with recommendation status. Filter by department, category or severity."
+)
 
 gaps = db.q(
     """

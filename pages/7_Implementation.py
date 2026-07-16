@@ -12,7 +12,7 @@ from src.app_common import bootstrap, sidebar
 bootstrap()
 actor = sidebar()
 
-st.title("🧱 Implementation deep-dive")
+st.title("🧱 How it's built")
 st.caption(
     "How this system is built and why: models, data flow, cost controls, trade-offs "
     "and what production hardening would look like. Everything on this page reads "

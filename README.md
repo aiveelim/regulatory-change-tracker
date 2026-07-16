@@ -64,7 +64,7 @@ still works offline.
 
 ## Demo script (5 minutes)
 
-1. **Inbox** - three seeded FCA changes with Tier 1 relevance scores. Open *PS26/4 (CASS)*.
+1. **Triage inbox** - three seeded FCA changes with Tier 1 relevance scores. Open *PS26/4 (CASS)*.
 2. **Assessment tab** - run Tier 2. The assessment links CASS controls (CL-01, AE-05, CL-02)
    with rationale and severity.
 3. **Departments tab** - route: the change lands on Treasury & Client Assets and Clearing,
@@ -93,7 +93,7 @@ Storage on Community Cloud is ephemeral - the app re-seeds DuckDB from
 ## Project layout
 
 ```
-streamlit_app.py        entry point: st.navigation router (Workflow / Information sections)
+streamlit_app.py        entry point: st.navigation router (Change workflow / Oversight / Reference & settings / Help)
 pages/                  inbox, change detail, controls, gap register, board, sources, dashboards, user guide, implementation
 src/
   db.py                 DuckDB schema + repository + seeding

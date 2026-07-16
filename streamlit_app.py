@@ -6,18 +6,59 @@ st.set_page_config(page_title="Regulatory Change Tracker", page_icon="📡", lay
 
 pg = st.navigation(
     {
-        "Workflow": [
-            st.Page("pages/0_Inbox.py", title="Inbox", icon="📡", default=True),
-            st.Page("pages/1_Change_Detail.py", title="Change Detail", icon="🔎"),
-            st.Page("pages/3_Gap_Register.py", title="Gap Register", icon="🕳️"),
-            st.Page("pages/4_Remediation_Board.py", title="Remediation Board", icon="🛠️"),
-            st.Page("pages/6_Compliance_Dashboard.py", title="Compliance Dashboard", icon="📊"),
-            st.Page("pages/2_Controls_Library.py", title="Controls Library", icon="🗂️"),
-            st.Page("pages/5_Sources.py", title="Sources", icon="📶"),
+        "Change workflow": [
+            st.Page(
+                "pages/0_Inbox.py",
+                title="1 · Triage inbox",
+                icon=":material/inbox:",
+                default=True,
+            ),
+            st.Page(
+                "pages/1_Change_Detail.py",
+                title="2 · Work on a change",
+                icon=":material/fact_check:",
+            ),
+            st.Page(
+                "pages/3_Gap_Register.py",
+                title="3 · Review gaps",
+                icon=":material/rule:",
+            ),
+            st.Page(
+                "pages/4_Remediation_Board.py",
+                title="4 · Track remediation",
+                icon=":material/view_kanban:",
+            ),
         ],
-        "Information": [
-            st.Page("pages/8_User_Guide.py", title="User Guide", icon="📖"),
-            st.Page("pages/7_Implementation.py", title="Implementation", icon="🧱"),
+        "Oversight": [
+            st.Page(
+                "pages/6_Compliance_Dashboard.py",
+                title="Compliance dashboard",
+                icon=":material/monitoring:",
+            ),
+        ],
+        "Reference & settings": [
+            st.Page(
+                "pages/2_Controls_Library.py",
+                title="Controls library",
+                icon=":material/library_books:",
+            ),
+            st.Page(
+                "pages/5_Sources.py",
+                title="Regulatory feeds",
+                icon=":material/rss_feed:",
+            ),
+        ],
+        "Help": [
+            st.Page(
+                "pages/8_User_Guide.py",
+                title="User guide",
+                icon=":material/help:",
+            ),
+            st.Page(
+                "pages/7_Implementation.py",
+                title="How it's built",
+                icon=":material/architecture:",
+            ),
         ],
     }
 )

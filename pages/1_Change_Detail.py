@@ -9,6 +9,11 @@ bootstrap()
 actor = sidebar()
 is_lead = actor == "Compliance Lead"
 
+st.caption(
+    "**Workflow step 2 of 4 · Work on a change** - assess, align and remediate one "
+    "regulatory change end to end. Open a change from the Triage inbox, or pick one below."
+)
+
 change_id = st.session_state.get("selected_change")
 if not change_id:
     changes = db.q("SELECT id, title FROM changes ORDER BY created_at DESC")

@@ -11,11 +11,13 @@ timestamp: 2026-07-10
 
 Single deployable unit running on Streamlit Community Cloud. The entrypoint
 (`streamlit_app.py`) is a thin `st.navigation` router that registers all pages with
-titles/icons and groups the sidebar into two sections:
+titles/icons and groups the sidebar into four sections:
 
-- **Workflow** (lifecycle order): Inbox (default), Change Detail, Gap Register,
-  Remediation Board, Compliance Dashboard, Controls Library, Sources.
-- **Information**: User Guide, Implementation.
+- **Change workflow** (numbered lifecycle steps): 1 Triage inbox (default),
+  2 Work on a change, 3 Review gaps, 4 Track remediation.
+- **Oversight**: Compliance dashboard.
+- **Reference & settings**: Controls library, Regulatory feeds.
+- **Help**: User guide, How it's built.
 
 Page scripts live under `pages/` and are no longer auto-discovered by filename;
 ordering and labels come from `st.Page(...)`. `st.set_page_config` is called once in
