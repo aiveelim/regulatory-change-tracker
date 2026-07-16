@@ -13,7 +13,7 @@ with `dismissed` for non-applicable items.
 
 ## Stages
 
-1. **Detection** - the [FCA ingestion system](../systems/fca-ingestion.md) polls monitored
+1. **Detection** - the [multi-source ingestion system](../systems/multi-source-ingestion.md) polls monitored
    [sources](../sources/fca-news-rss.md) and stores deduplicated
    [RegulatoryChange](../entities/regulatory-change.md) records.
 2. **[Triage](triage.md)** - the Compliance Lead reviews the inbox and decides applicability.

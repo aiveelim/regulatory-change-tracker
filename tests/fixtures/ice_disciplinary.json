@@ -1,0 +1,26 @@
+{
+  "totalCount": 14,
+  "results": [
+    {
+      "title": "Summary Fine Issued to Two Sigma Investments LP",
+      "pubDate": "Jun 18 2026",
+      "noticeNumber": "2026-003",
+      "url": "https://www.ice.com/publicdocs/futures_us/disciplinary_notices/ICE_Futures_US_Two_Sigma_Investments_LP_20260618.pdf",
+      "rules": ["4.15(b)"]
+    },
+    {
+      "title": "Permanent Trading Ban on Aryan Agarwal",
+      "pubDate": "May 7 2026",
+      "noticeNumber": "2025-009",
+      "url": "https://www.ice.com/publicdocs/futures_us/disciplinary_notices/ICE_Futures_US_Aryan_Agarwal_20260507.pdf",
+      "rules": ["4.02(l)(1)(A)", "4.02(l)(1)(C)", "4.02(l)(2)", "21.03(f)(i)", "21.03(f)(ii)"]
+    },
+    {
+      "title": "Settlement of Charges Against Pan Capital Management LP",
+      "pubDate": "May 6 2026",
+      "noticeNumber": "2025-010",
+      "url": "https://www.ice.com/publicdocs/futures_us/disciplinary_notices/ICE_Futures_US_Pan_Capital_Management_LP_20260506.pdf",
+      "rules": ["4.01(a)", "6.20(b)", "6.20(c)"]
+    }
+  ]
+}

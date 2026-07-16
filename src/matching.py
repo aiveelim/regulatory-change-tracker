@@ -15,7 +15,8 @@ from . import db
 MODEL_NAME = "minishlab/potion-base-8M"
 
 # Regex tag -> (boost, keywords surfaced in the UI). Domain terms typical of
-# UK FCA supervision of a commodities broker/clearer.
+# UK FCA plus US CFTC/NFA supervision and LME/CME/ICE exchange rules for a
+# commodities broker/clearer.
 RULE_TAGS: dict[str, tuple[float, str]] = {
     r"client money|client asset|CASS\b|acknowledgement letter|segregat": (0.15, "client-assets"),
     r"market abuse|STOR\b|insider dealing|manipulat|spoofing|layering|surveillance": (0.15, "market-abuse"),
@@ -25,12 +26,27 @@ RULE_TAGS: dict[str, tuple[float, str]] = {
     r"operational resilience|important business service|impact tolerance|incident report": (0.12, "resilience"),
     r"outsourc|third.part|cloud|critical third": (0.10, "third-party"),
     r"margin|CCP\b|central counterpart|clearing|default fund|porting": (0.12, "clearing"),
-    r"position limit|commodity derivative": (0.10, "commodities"),
+    r"position limit|position accountability|commodity derivative": (0.10, "commodities"),
     r"structured product|target market|product governance|PROD\b|Consumer Duty|fair value": (0.12, "product"),
     r"AML|money launder|sanction|financial crime|KYC": (0.12, "fincrime"),
     r"ICARA|MIFIDPRU|capital requirement|wind.down|K-factor": (0.10, "prudential"),
     r"custody|safe custody|CSDR|settlement": (0.10, "custody-settlement"),
-    r"benchmark|BMR\b|reference price": (0.08, "benchmark"),
+    r"benchmark|BMR\b|reference price|closing price": (0.08, "benchmark"),
+    # US CFTC / NFA supervision
+    r"CFTC|Commodity Exchange Act|CEA\b|Part 190|DCO\b|designated contract market|swap execution facility": (0.12, "cftc"),
+    r"customer funds|futures customer|Part 1\.2[05]|Part 22|30\.7|LSOC|residual interest": (0.15, "us-customer-funds"),
+    r"Part 40|rule certification|self-certif|rule submission|rule amendment|rule filing": (0.12, "rule-filing"),
+    r"Part 166|diligent supervision|NFA Rule 2-9|NFA Compliance Rule|Notice to Members": (0.12, "us-supervision"),
+    r"NFA\b|National Futures Association|FCM\b|introducing broker|CPO\b|CTA\b|swap dealer": (0.10, "nfa"),
+    r"large trader|Form 102|Form 40|ownership and control|position report": (0.12, "large-trader"),
+    # Exchange rulebooks and discipline
+    r"disciplin|business conduct committee|summary fine|summary action|settlement of charges|notice of charges|trading ban": (0.15, "disciplinary"),
+    r"EFRP|exchange for related position|block trade|wash trad|prearranged|pre-execution|Rule 526|Rule 538": (0.14, "exchange-trading-practices"),
+    r"Rule 575|disruptive (trading|practice)|Rule 432|Rule 539": (0.14, "disruptive-trading"),
+    r"LME\b|warehous|warrant|LMEsword|lending guidance|backwardation limit": (0.12, "lme"),
+    r"CME\b|CBOT\b|NYMEX\b|COMEX\b|Globex|MRAN|special executive report|SER\b": (0.10, "cme"),
+    r"ICE Futures|circular|daily price limit": (0.08, "ice"),
+    r"rulebook|exchange rule|member notice|membership requirement": (0.08, "exchange-rules"),
 }
 
 TIER2_THRESHOLD = 0.45  # combined top score needed to auto-invoke the LLM

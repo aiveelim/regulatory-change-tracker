@@ -12,5 +12,5 @@ timestamp: 2026-07-10
 Primary live feed for news-driven regulatory signals: press releases, statements,
 speeches and warnings from the Financial Conduct Authority.
 
-- Polled by [FCA ingestion](../systems/fca-ingestion.md) (on demand + throttled auto-poll).
+- Polled by [Multi-source ingestion](../systems/multi-source-ingestion.md) (on demand + throttled auto-poll).
 - Citation: [FCA news](https://www.fca.org.uk/news).

@@ -6,7 +6,14 @@
     "source_name": "FCA Publications (fixture)",
     "source_url": "https://www.fca.org.uk/publications/policy-statements",
     "published_at": "2026-06-18T09:00:00",
-    "raw_text": "The FCA has published Policy Statement PS26/4 setting out final rules amending the client assets sourcebook (CASS). Key changes include: (1) enhanced daily internal client money reconciliation requirements with prescribed methods for firms operating the normal approach; (2) a new mandatory template for client bank account acknowledgement letters, with re-papering of existing letters required within 12 months; (3) extended record keeping requirements for client money held at third-party banks including diversification assessments; (4) clarified segregation requirements for margin passed to CCPs and clearing brokers in respect of cleared derivatives; and (5) new monthly CMAR reporting fields. Firms must comply by 1 March 2027. The FCA expects firms to review their CASS resolution packs, update reconciliation procedures and systems, and re-issue acknowledgement letters on the prescribed template."
+    "jurisdiction": "UK",
+    "category": "news",
+    "raw_text": "The FCA has published Policy Statement PS26/4 setting out final rules amending the client assets sourcebook (CASS). Key changes include: (1) enhanced daily internal client money reconciliation requirements with prescribed methods for firms operating the normal approach; (2) a new mandatory template for client bank account acknowledgement letters, with re-papering of existing letters required within 12 months; (3) extended record keeping requirements for client money held at third-party banks including diversification assessments; (4) clarified segregation requirements for margin passed to CCPs and clearing brokers in respect of cleared derivatives; and (5) new monthly CMAR reporting fields. Firms must comply by 1 March 2027. The FCA expects firms to review their CASS resolution packs, update reconciliation procedures and systems, and re-issue acknowledgement letters on the prescribed template.",
+    "demo": {
+      "status": "remediating",
+      "reason": "Demo: active CASS remediation with mixed task statuses",
+      "task_statuses": ["open", "in_progress", "blocked"]
+    }
   },
   {
     "fixture_key": "mar_update",
@@ -15,7 +22,14 @@
     "source_name": "FCA Newsletters (fixture)",
     "source_url": "https://www.fca.org.uk/publications/newsletters",
     "published_at": "2026-06-25T10:30:00",
-    "raw_text": "In Market Watch 84 the FCA sets out observations from its recent supervisory work on market abuse surveillance in commodity derivatives markets. The FCA expects firms trading as principal and handling client order flow to: (1) ensure surveillance covers order-level data, including amendments and cancellations, across both electronic and voice-brokered business; (2) implement cross-market surveillance capable of detecting manipulation across related venues and OTC instruments, including spoofing and layering strategies that span lit and OTC markets; (3) calibrate alert scenarios to commodity market dynamics such as delivery periods, position limits and closing price windows; (4) improve the quality and timeliness of suspicious transaction and order reports (STORs), including fuller narrative descriptions and complete order audit trails; and (5) maintain records demonstrating governance and testing of surveillance models. Firms should assess their surveillance systems against these observations and remediate gaps."
+    "jurisdiction": "UK",
+    "category": "news",
+    "raw_text": "In Market Watch 84 the FCA sets out observations from its recent supervisory work on market abuse surveillance in commodity derivatives markets. The FCA expects firms trading as principal and handling client order flow to: (1) ensure surveillance covers order-level data, including amendments and cancellations, across both electronic and voice-brokered business; (2) implement cross-market surveillance capable of detecting manipulation across related venues and OTC instruments, including spoofing and layering strategies that span lit and OTC markets; (3) calibrate alert scenarios to commodity market dynamics such as delivery periods, position limits and closing price windows; (4) improve the quality and timeliness of suspicious transaction and order reports (STORs), including fuller narrative descriptions and complete order audit trails; and (5) maintain records demonstrating governance and testing of surveillance models. Firms should assess their surveillance systems against these observations and remediate gaps.",
+    "demo": {
+      "status": "aligning",
+      "reason": "Demo: department alignment with recommendations awaiting review",
+      "reject_recommendations": 1
+    }
   },
   {
     "fixture_key": "opres_update",
@@ -24,6 +38,29 @@
     "source_name": "FCA Consultations (fixture)",
     "source_url": "https://www.fca.org.uk/publications/consultation-papers",
     "published_at": "2026-07-02T08:00:00",
-    "raw_text": "The FCA, jointly with the Bank of England and PRA, is consulting in CP26/9 on operational incident and third party reporting. Proposals include: (1) a standardised operational incident reporting framework requiring firms to submit initial, intermediate and final incident reports where impact tolerances for important business services are breached or likely to be breached; (2) a requirement to maintain a register of material third party arrangements, submitted annually to the regulator, covering technology providers, cloud services and intra-group arrangements; (3) enhanced expectations for scenario testing of third party failure, including testing exit plans and stressed exits for material arrangements; and (4) alignment of definitions with the critical third parties (CTP) regime. The consultation closes 2 October 2026 with final rules expected in 2027."
+    "jurisdiction": "UK",
+    "category": "news",
+    "raw_text": "The FCA, jointly with the Bank of England and PRA, is consulting in CP26/9 on operational incident and third party reporting. Proposals include: (1) a standardised operational incident reporting framework requiring firms to submit initial, intermediate and final incident reports where impact tolerances for important business services are breached or likely to be breached; (2) a requirement to maintain a register of material third party arrangements, submitted annually to the regulator, covering technology providers, cloud services and intra-group arrangements; (3) enhanced expectations for scenario testing of third party failure, including testing exit plans and stressed exits for material arrangements; and (4) alignment of definitions with the critical third parties (CTP) regime. The consultation closes 2 October 2026 with final rules expected in 2027.",
+    "demo": {
+      "status": "assessing",
+      "reason": "Demo: Tier 2 complete, control links still under review",
+      "reject_controls": 1
+    }
+  },
+  {
+    "fixture_key": "smcr_conduct",
+    "title": "FG26/2: Finalised guidance on Conduct Rules training and breach reporting under SMCR",
+    "summary": "The FCA finalises expectations for Conduct Rules training frequency, role-specific modules for certification staff, and the timeliness of Form H / Form C notifications for Conduct Rules breaches.",
+    "source_name": "FCA Publications (fixture)",
+    "source_url": "https://www.fca.org.uk/publications/finalised-guidance",
+    "published_at": "2026-05-20T09:00:00",
+    "jurisdiction": "UK",
+    "category": "news",
+    "raw_text": "FG26/2 sets out the FCA's finalised guidance on SMCR Conduct Rules. Firms must: (1) deliver role-specific Conduct Rules training at least annually for certification staff and senior managers, with documented attendance; (2) ensure temporary staff and secondees receive Conduct Rules training within 10 business days of starting; (3) notify the FCA of Conduct Rules breaches via Form H / Form C within the prescribed windows, with a clear narrative of the breach and remediation; and (4) maintain a breach register reconciling training records to HR and compliance monitoring. The guidance takes effect from 1 January 2027.",
+    "demo": {
+      "status": "compliant",
+      "reason": "Demo: fully remediated SMCR training change",
+      "task_statuses": ["done", "waived"]
+    }
   }
 ]

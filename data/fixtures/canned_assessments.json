@@ -320,6 +320,322 @@
       }
     ]
   },
+  "smcr_conduct": {
+    "summary": "FG26/2 raises the bar on Conduct Rules training cadence and breach notification quality under SMCR. Annual role-specific modules for certification staff, 10-day training for temporary staff, and tighter Form H/C narratives all land on Compliance & Financial Crime and HR-facing processes. Implementation completed for the demo.",
+    "severity": "medium",
+    "control_links": [
+      {
+        "control_code": "FW-01",
+        "rationale": "Conduct Rules training and breach notification sit inside the SMCR responsibilities and certification framework."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Compliance & Financial Crime",
+        "rationale": "Owns Conduct Rules training content, breach assessment and FCA notifications."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "process",
+        "severity": "medium",
+        "requirement": "Role-specific Conduct Rules training at least annually for certification staff and senior managers.",
+        "current_state": "Firm-wide annual e-learning only; no role-specific modules for certification staff.",
+        "description": "Training curriculum not differentiated by SMCR population.",
+        "required_changes": [
+          {
+            "change_type": "training",
+            "target": "Conduct Rules annual curriculum",
+            "description": "Add role-specific modules for certification staff and senior managers with documented attendance.",
+            "regulatory_reference": "FG26/2",
+            "deadline": "1 January 2027"
+          },
+          {
+            "change_type": "documentation",
+            "target": "Training attendance records",
+            "description": "Retain attendance evidence reconcilable to the certification register.",
+            "regulatory_reference": "FG26/2",
+            "deadline": "1 January 2027"
+          }
+        ],
+        "recommendation": {
+          "description": "Roll out role-specific Conduct Rules modules and reconcile attendance to the certification register before the effective date.",
+          "effort": "medium"
+        }
+      },
+      {
+        "category": "control",
+        "severity": "low",
+        "requirement": "Notify Conduct Rules breaches via Form H/C within prescribed windows with a clear remediation narrative.",
+        "current_state": "Breach notifications are timely but narratives are inconsistent; no dual-control checklist.",
+        "description": "Notification quality control gap for Form H/C narratives.",
+        "required_changes": [
+          {
+            "change_type": "policy",
+            "target": "Conduct Rules breach notification procedure",
+            "description": "Add a narrative quality checklist and peer review before Form H/C submission.",
+            "regulatory_reference": "FG26/2",
+            "deadline": ""
+          }
+        ],
+        "recommendation": {
+          "description": "Introduce a Form H/C narrative checklist with peer review; residual cases may be waived where existing practice already meets the bar.",
+          "effort": "small"
+        }
+      }
+    ]
+  },
+  "cftc_margin": {
+    "summary": "The CFTC's uncleared swaps margin amendments change minimum transfer amounts, collateral haircuts and variation margin timing for swap dealers without a prudential regulator. Direct impact on Clearing margin policies, collateral schedules and counterparty documentation ahead of the 1 April 2027 compliance date.",
+    "severity": "high",
+    "control_links": [
+      {
+        "control_code": "CL-02",
+        "rationale": "Margin call and cover processes must reflect the revised MTA and variation margin timing rules."
+      },
+      {
+        "control_code": "US-01",
+        "rationale": "Collateral eligibility and haircut schedules interact with customer funds / swap collateral frameworks."
+      },
+      {
+        "control_code": "EX-04",
+        "rationale": "Rule filing implementation tracking for CFTC Part 40-style amendments."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Clearing",
+        "rationale": "Owns uncleared margin policy, collateral schedules and dispute resolution documentation."
+      },
+      {
+        "department": "Treasury & Client Assets",
+        "rationale": "Collateral eligibility and custodial arrangements for margin assets."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "process",
+        "severity": "high",
+        "requirement": "Apply the revised $500,000 combined MTA (and $50,000 SMA carve-out) and updated VM timing across time zones.",
+        "current_state": "Current MTA is $250,000 with no SMA carve-out; VM timing assumes same-zone counterparties.",
+        "description": "Margin policy and operational cut-offs out of date versus the final rule.",
+        "required_changes": [
+          {
+            "change_type": "policy",
+            "target": "Uncleared swaps margin policy",
+            "description": "Update MTA, SMA carve-out and cross-timezone VM collection/posting timelines.",
+            "regulatory_reference": "CFTC final margin rule, compliance 1 April 2027",
+            "deadline": "1 April 2027"
+          },
+          {
+            "change_type": "system",
+            "target": "Margin calculation engine MTA parameters",
+            "description": "Reconfigure MTA thresholds and SMA flags in the margin system.",
+            "regulatory_reference": "CFTC final margin rule",
+            "deadline": "1 April 2027"
+          }
+        ],
+        "recommendation": {
+          "description": "Revise the uncleared margin policy and system parameters for the new MTA/SMA rules, and dual-run for one month before the compliance date.",
+          "effort": "large"
+        }
+      },
+      {
+        "category": "process",
+        "severity": "medium",
+        "requirement": "Refresh collateral haircut schedules and counterparty margin documentation for eligible collateral changes.",
+        "current_state": "Haircut schedule last updated 2024; CSAs reference legacy annexes.",
+        "description": "Collateral schedule and CSA annexes need re-papering for haircut amendments.",
+        "required_changes": [
+          {
+            "change_type": "documentation",
+            "target": "Eligible collateral haircut schedule and CSA annexes",
+            "description": "Publish the amended haircut schedule and re-paper affected CSA annexes.",
+            "regulatory_reference": "CFTC final margin rule, collateral haircuts",
+            "deadline": "1 April 2027"
+          }
+        ],
+        "recommendation": {
+          "description": "Publish an updated haircut schedule and run a targeted CSA re-papering workstream for money-market-fund collateral counterparties.",
+          "effort": "medium"
+        }
+      }
+    ]
+  },
+  "cme_rule575": {
+    "summary": "CME RA2609-5 expands Rule 575 guidance on disruptive messaging in implied-eligible spreads and heightens supervisory expectations for clearing members offering direct access. Surveillance scenario recalibration and trader/client training are required before the 1 September 2026 effective date.",
+    "severity": "high",
+    "control_links": [
+      {
+        "control_code": "EX-03",
+        "rationale": "Disciplinary read-across and Rule 575 surveillance remediation are the core of EX-03."
+      },
+      {
+        "control_code": "MM-01",
+        "rationale": "Principal trading surveillance must detect the newly described messaging patterns."
+      },
+      {
+        "control_code": "CL-04",
+        "rationale": "Direct access client supervision intersects with connectivity and kill-switch controls."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Market Making",
+        "rationale": "Principal desks on CME venues must refresh trader training and surveillance coverage."
+      },
+      {
+        "department": "Compliance & Financial Crime",
+        "rationale": "Owns surveillance scenario library and disciplinary read-across."
+      },
+      {
+        "department": "Clearing",
+        "rationale": "Clearing-member direct-access supervision obligations under the updated MRAN."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "tooling",
+        "severity": "high",
+        "requirement": "Surveillance must detect messaging patterns in implied-eligible spread markets indicative of intent to cancel before execution.",
+        "current_state": "Existing Rule 575 scenarios cover spoofing on outright markets; implied-spread patterns are not calibrated.",
+        "description": "Surveillance gap for implied-eligible spread messaging under RA2609-5.",
+        "required_changes": [
+          {
+            "change_type": "system",
+            "target": "CME Rule 575 surveillance scenario pack",
+            "description": "Add and calibrate implied-spread messaging scenarios; retain order-intent evidence per the MRAN.",
+            "regulatory_reference": "CME RA2609-5 / Rule 575",
+            "deadline": "1 September 2026"
+          },
+          {
+            "change_type": "control",
+            "target": "Direct-access client post-trade surveillance",
+            "description": "Extend post-trade surveillance to direct-access clients with the new pattern library.",
+            "regulatory_reference": "CME RA2609-5",
+            "deadline": "1 September 2026"
+          }
+        ],
+        "recommendation": {
+          "description": "Deploy implied-spread Rule 575 scenarios and extend them to direct-access client flow before the effective date.",
+          "effort": "large"
+        }
+      },
+      {
+        "category": "workflow",
+        "severity": "medium",
+        "requirement": "Traders and supervisors must be trained on the updated disruptive-practice examples.",
+        "current_state": "Last Rule 575 desk training was based on RA2402-5.",
+        "description": "Trader training materials outdated versus RA2609-5.",
+        "required_changes": [
+          {
+            "change_type": "training",
+            "target": "CME Rule 575 desk training pack",
+            "description": "Refresh training with implied-spread and quote-stuffing examples; record attendance.",
+            "regulatory_reference": "CME RA2609-5",
+            "deadline": "1 September 2026"
+          }
+        ],
+        "recommendation": {
+          "description": "Roll mandatory RA2609-5 training to principal traders and direct-access supervisors.",
+          "effort": "small"
+        }
+      },
+      {
+        "category": "workflow",
+        "severity": "low",
+        "requirement": "Retain order-intent evidence consistent with the MRAN's record retention expectations.",
+        "current_state": "Order audit trails retained, but intent annotations are inconsistent.",
+        "description": "Record retention for order intent is uneven across desks.",
+        "required_changes": [
+          {
+            "change_type": "process",
+            "target": "Order intent evidence retention procedure",
+            "description": "Standardise intent annotation and retention across CME venues.",
+            "regulatory_reference": "CME RA2609-5",
+            "deadline": ""
+          }
+        ],
+        "recommendation": {
+          "description": "Standardise order-intent evidence retention; waive where existing audit trail already meets the MRAN bar.",
+          "effort": "small"
+        }
+      }
+    ]
+  },
+  "cftc_enforcement": {
+    "summary": "CFTC enforcement against an FCM for residual interest shortfalls and inaccurate daily segregation computations is a critical read-across for any firm holding futures customer funds. Immediate review of residual interest monitoring, under-segregation escalation and dual-control over segregation statements is warranted.",
+    "severity": "critical",
+    "control_links": [
+      {
+        "control_code": "US-01",
+        "rationale": "Primary control: CFTC Part 1.20/1.23 segregation, residual interest and same-day under-segregation reporting."
+      },
+      {
+        "control_code": "CL-01",
+        "rationale": "UK CASS segregation practices should be cross-checked for analogous residual interest / buffer weaknesses."
+      }
+    ],
+    "departments": [
+      {
+        "department": "Treasury & Client Assets",
+        "rationale": "Owns customer funds segregation computations and residual interest."
+      },
+      {
+        "department": "Compliance & Financial Crime",
+        "rationale": "Owns enforcement read-across and escalation to the board."
+      }
+    ],
+    "gaps": [
+      {
+        "category": "control",
+        "severity": "critical",
+        "requirement": "Maintain residual interest sufficient to cover undermargined customer accounts and escalate under-segregation same day.",
+        "current_state": "Residual interest buffer is manual end-of-day; no automated intraday under-segregation alert.",
+        "description": "Residual interest monitoring lag versus CFTC enforcement expectations.",
+        "required_changes": [
+          {
+            "change_type": "system",
+            "target": "Residual interest / under-segregation monitor",
+            "description": "Implement intraday residual interest monitoring with same-day escalation to Treasury and Compliance.",
+            "regulatory_reference": "CFTC Part 1.20 / 1.23; enforcement order read-across",
+            "deadline": "Immediate supervisory expectation"
+          },
+          {
+            "change_type": "reporting",
+            "target": "Daily segregation statement dual-control",
+            "description": "Add independent dual-control review of daily segregation computations before DSRO/CFTC submission.",
+            "regulatory_reference": "CFTC Part 1.32",
+            "deadline": ""
+          }
+        ],
+        "recommendation": {
+          "description": "Stand up intraday residual interest alerts and dual-control over daily segregation statements; brief Clearing Compliance within five business days.",
+          "effort": "large"
+        }
+      },
+      {
+        "category": "process",
+        "severity": "high",
+        "requirement": "Document and test under-segregation escalation to the CFTC and DSRO on the same day.",
+        "current_state": "Escalation procedure exists but has not been tabletop-tested in 18 months.",
+        "description": "Under-segregation escalation playbook needs a fresh tabletop test.",
+        "required_changes": [
+          {
+            "change_type": "process",
+            "target": "Under-segregation escalation playbook",
+            "description": "Update contacts, run a tabletop test and record evidence of same-day notification capability.",
+            "regulatory_reference": "CFTC Part 1.20 / 1.23",
+            "deadline": ""
+          }
+        ],
+        "recommendation": {
+          "description": "Update and tabletop-test the under-segregation escalation playbook with Treasury, Compliance and Operations.",
+          "effort": "medium"
+        }
+      }
+    ]
+  },
   "generic": {
     "summary": "This regulatory update has been assessed against the firm's control library. The linked controls represent the most semantically relevant matches; review the source text and confirm or reject the suggested links, then run department alignment to identify gaps and recommendations.",
     "severity": "medium",

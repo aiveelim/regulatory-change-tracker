@@ -9,7 +9,7 @@ timestamp: 2026-07-10
 
 # RegulatoryChange (`changes`)
 
-One row per regulatory update detected by [FCA ingestion](../systems/fca-ingestion.md) or
+One row per regulatory update detected by [Multi-source ingestion](../systems/multi-source-ingestion.md) or
 entered manually. Deduplicated by content hash.
 
 ## Schema
@@ -28,6 +28,11 @@ entered manually. Deduplicated by content hash.
 | jurisdiction | TEXT | UK for the PoC |
 | fixture_key | TEXT | links to canned assessment for offline demo |
 | embedding | FLOAT[256] | Model2Vec vector for similarity ranking |
+
+Demo fixture JSON may include a `demo` object (`status`, optional `task_statuses`,
+`reject_recommendations`, `reject_controls`) so cold-start seeding advances selected
+items into every lifecycle stage with related assessments, gaps, recommendations and
+tasks already in place.
 
 ## Relationships
 

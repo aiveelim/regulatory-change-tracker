@@ -34,7 +34,10 @@ CREATE TABLE IF NOT EXISTS sources (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     url TEXT NOT NULL,
-    source_type TEXT NOT NULL,          -- rss | page
+    source_type TEXT NOT NULL,          -- rss | json_api | page
+    jurisdiction TEXT DEFAULT 'UK',     -- UK | US
+    category TEXT,                      -- rule_filing | disciplinary | notice | news
+    config TEXT,                        -- JSON parser settings for json_api sources
     last_checked TIMESTAMP,
     last_status TEXT
 );
@@ -72,7 +75,8 @@ CREATE TABLE IF NOT EXISTS changes (
     content_hash TEXT UNIQUE,
     status TEXT NOT NULL DEFAULT 'new', -- new|triaged|assessing|aligning|remediating|compliant|dismissed
     priority TEXT,                      -- low|medium|high|critical
-    jurisdiction TEXT DEFAULT 'UK',
+    jurisdiction TEXT DEFAULT 'UK',     -- UK | US
+    category TEXT,                      -- rule_filing | disciplinary | notice | news
     fixture_key TEXT,                   -- links to canned assessment for offline demo
     created_at TIMESTAMP,
     embedding FLOAT[{EMBED_DIM}]
@@ -284,8 +288,16 @@ def seed(embed_fn) -> None:
 def _seed_locked(embed_fn) -> None:
     for s in load_fixture("sources.json"):
         x(
-            "INSERT INTO sources VALUES (?, ?, ?, ?, NULL, NULL)",
-            [new_id(), s["name"], s["url"], s["source_type"]],
+            "INSERT INTO sources VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)",
+            [
+                new_id(),
+                s["name"],
+                s["url"],
+                s["source_type"],
+                s.get("jurisdiction", "UK"),
+                s.get("category"),
+                json.dumps(s["config"]) if s.get("config") else None,
+            ],
         )
 
     departments = load_fixture("departments.json")

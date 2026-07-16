@@ -1,0 +1,21 @@
+{
+  "description": "Documents from Commodity Futures Trading Commission and of type Rule",
+  "count": 490,
+  "total_pages": 50,
+  "results": [
+    {
+      "title": "Margin Requirements for Uncleared Swaps for Swap Dealers and Major Swap Participants",
+      "type": "Rule",
+      "abstract": "The Commodity Futures Trading Commission is adopting amendments to its margin requirements for uncleared swaps for swap dealers and major swap participants for which there is no prudential regulator.",
+      "html_url": "https://www.federalregister.gov/documents/2026/07/13/2026-07643/margin-requirements-for-uncleared-swaps",
+      "publication_date": "2026-07-13"
+    },
+    {
+      "title": "Financial Data Transparency Act Joint Data Standards",
+      "type": "Rule",
+      "abstract": "The OCC, Board, FDIC, NCUA, CFPB, FHFA, CFTC, SEC, and Treasury are publishing a final joint rule to establish data standards to promote interoperability of financial regulatory data across these agencies.",
+      "html_url": "https://www.federalregister.gov/documents/2026/07/10/2026-07512/financial-data-transparency-act-joint-data-standards",
+      "publication_date": "2026-07-10"
+    }
+  ]
+}

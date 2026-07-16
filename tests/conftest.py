@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src import db  # noqa: E402
+from src import db, matching  # noqa: E402
 
 
 def fake_embed(texts: list[str]) -> list[list[float]]:
@@ -26,6 +26,7 @@ def seeded_db(tmp_path, monkeypatch):
     """Fresh DuckDB in a temp dir, seeded from the real fixtures with fake embeddings."""
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.duckdb")
     monkeypatch.setattr(db, "_conn", None)
+    monkeypatch.setattr(matching, "embed", fake_embed)
     db.seed(fake_embed)
     yield db
     with db._lock:

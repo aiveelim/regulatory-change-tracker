@@ -2,16 +2,174 @@
   {
     "name": "FCA News RSS",
     "url": "https://www.fca.org.uk/news/rss.xml",
-    "source_type": "rss"
+    "source_type": "rss",
+    "jurisdiction": "UK",
+    "category": "news"
   },
   {
     "name": "FCA Publications RSS",
     "url": "https://www.fca.org.uk/publications/rss.xml",
-    "source_type": "rss"
+    "source_type": "rss",
+    "jurisdiction": "UK",
+    "category": "rule_filing"
   },
   {
     "name": "FCA Policy Statements page",
     "url": "https://www.fca.org.uk/publications/search-results?np_category=policy%20statements",
-    "source_type": "page"
+    "source_type": "page",
+    "jurisdiction": "UK",
+    "category": "rule_filing"
+  },
+  {
+    "name": "CFTC Enforcement Press Releases",
+    "url": "https://www.cftc.gov/RSS/RSSENF/rssenf.xml",
+    "source_type": "rss",
+    "jurisdiction": "US",
+    "category": "disciplinary"
+  },
+  {
+    "name": "CFTC Federal Register Final Rules",
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=commodity-futures-trading-commission&conditions%5Btype%5D%5B%5D=RULE&per_page=20&order=newest",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "rule_filing",
+    "config": {
+      "items_path": "results",
+      "title_key": "title",
+      "summary_key": "abstract",
+      "url_key": "html_url",
+      "date_key": "publication_date"
+    }
+  },
+  {
+    "name": "CFTC Federal Register Proposed Rules",
+    "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=commodity-futures-trading-commission&conditions%5Btype%5D%5B%5D=PRORULE&per_page=20&order=newest",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "rule_filing",
+    "config": {
+      "items_path": "results",
+      "title_key": "title",
+      "summary_key": "abstract",
+      "url_key": "html_url",
+      "date_key": "publication_date"
+    }
+  },
+  {
+    "name": "NFA Notices to Members",
+    "url": "https://www.nfa.futures.org/rss/noticesRSS.xml",
+    "source_type": "rss",
+    "jurisdiction": "US",
+    "category": "notice"
+  },
+  {
+    "name": "NFA News Releases",
+    "url": "https://www.nfa.futures.org/rss/newsReleasesRSS.xml",
+    "source_type": "rss",
+    "jurisdiction": "US",
+    "category": "disciplinary"
+  },
+  {
+    "name": "NFA CFTC Rule Submissions",
+    "url": "https://www.nfa.futures.org/rss/ruleSubmissionsRSS.xml",
+    "source_type": "rss",
+    "jurisdiction": "US",
+    "category": "rule_filing"
+  },
+  {
+    "name": "LME Notices",
+    "url": "https://www.lme.com/Lme-api/MemberNoticesSearchApi/Get?SearchConfigId=5a3cde69-258e-43d7-a050-3e114ea08225&page=1",
+    "source_type": "json_api",
+    "jurisdiction": "UK",
+    "category": "notice",
+    "config": {
+      "items_path": "Results",
+      "title_key": "Title",
+      "summary_key": "Description",
+      "url_key": "Url",
+      "date_key": "Date",
+      "category_key": "Categories"
+    }
+  },
+  {
+    "name": "CME Market Regulation Notices",
+    "url": "https://www.cmegroup.com/content/cmegroup/en/notices/jcr:content/main-content-section/section/section-elements/search_sort_filter_d.ssfajax.0.0.{from_date}.{to_date}.4.json",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "rule_filing",
+    "config": {
+      "items_path": "results",
+      "url_key": "url",
+      "base_url": "https://www.cmegroup.com",
+      "html_item": {
+        "html_key": "text",
+        "title_selector": "h4 a",
+        "date_selector": ".notice-date",
+        "category_selector": ".primaryTopic"
+      }
+    }
+  },
+  {
+    "name": "CME Disciplinary Notices",
+    "url": "https://www.cmegroup.com/content/cmegroup/en/notices/jcr:content/main-content-section/section/section-elements/search_sort_filter_d.ssfajax.0.0.{from_date}.{to_date}.4.json?search=disciplinary",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "disciplinary",
+    "config": {
+      "items_path": "results",
+      "url_key": "url",
+      "base_url": "https://www.cmegroup.com",
+      "html_item": {
+        "html_key": "text",
+        "title_selector": "h4 a",
+        "date_selector": ".notice-date",
+        "category_selector": ".primaryTopic"
+      }
+    }
+  },
+  {
+    "name": "ICE Futures US Exchange Notices",
+    "url": "https://www.ice.com/api/sitesearchservice/v1/search/websitenotices?searchCollections=futures_us_exchange_notice&year={year}&filterToken=&max=25&offset=0&pageNumber=1&sortOrder=down&sortType=pubDate",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "notice",
+    "config": {
+      "method": "POST",
+      "items_path": "results",
+      "title_key": "title",
+      "url_key": "url",
+      "date_key": "pubDate",
+      "category_key": "topic"
+    }
+  },
+  {
+    "name": "ICE Futures US Disciplinary Notices",
+    "url": "https://www.ice.com/api/sitesearchservice/v1/search/websitenotices?searchCollections=futures_us_disciplinary_notice&year={year}&filterToken=&max=25&offset=0&pageNumber=1&sortOrder=down&sortType=pubDate",
+    "source_type": "json_api",
+    "jurisdiction": "US",
+    "category": "disciplinary",
+    "config": {
+      "method": "POST",
+      "items_path": "results",
+      "title_key": "title",
+      "url_key": "url",
+      "date_key": "pubDate",
+      "category_key": "topic"
+    }
+  },
+  {
+    "name": "ICE Futures Europe Circulars",
+    "url": "https://www.ice.com/api/sitesearchservice/v1/search/websitenotices?searchCollections=futures_europe_circulars&year={year}&topic=&filterToken=&max=25&offset=0&pageNumber=1&sortOrder=down&sortType=pubDate",
+    "source_type": "json_api",
+    "jurisdiction": "UK",
+    "category": "notice",
+    "config": {
+      "method": "POST",
+      "items_path": "results",
+      "title_key": "title",
+      "url_key": "url",
+      "date_key": "pubDate",
+      "category_key": "topic"
+    }
   }
 ]

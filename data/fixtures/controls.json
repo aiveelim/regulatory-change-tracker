@@ -214,5 +214,77 @@
     "department": "Technology",
     "sourcebooks": "SYSC",
     "keywords": "change management, cyber, incident response, penetration testing, Neon"
+  },
+  {
+    "code": "US-01",
+    "name": "CFTC customer funds segregation & secured amount",
+    "description": "Daily segregation and secured amount computations for futures customers under CFTC Part 1.20, Part 22 (LSOC) and Regulation 30.7, residual interest maintenance and same-day reporting of under-segregation to the CFTC and DSRO.",
+    "owner": "Hannah Lau",
+    "department": "Treasury & Client Assets",
+    "sourcebooks": "CFTC Part 1, CFTC Part 22, CFTC Part 30",
+    "keywords": "customer funds, segregation, secured amount, LSOC, residual interest, futures customer, CFTC, FCM"
+  },
+  {
+    "code": "US-02",
+    "name": "CFTC/NFA registration & diligent supervision",
+    "description": "Maintenance of FCM/swap-entity registrations, associated person licensing, branch office oversight and the diligent supervision framework required by CFTC Part 166 and NFA Compliance Rule 2-9, including review of NFA Notices to Members.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "CFTC Part 166, NFA Rule 2-9",
+    "keywords": "NFA, CFTC, registration, diligent supervision, associated persons, Notice to Members, annual questionnaire, FCM"
+  },
+  {
+    "code": "US-03",
+    "name": "Large trader & ownership/control reporting",
+    "description": "Daily large trader position reporting to exchanges and the CFTC, Form 102/Form 40 ownership and control submissions, reportable level monitoring and timely correction of position adjustments.",
+    "owner": "Ben Carter",
+    "department": "Regulatory Reporting",
+    "sourcebooks": "CFTC Part 17, CFTC Part 18",
+    "keywords": "large trader, Form 102, Form 40, ownership and control, reportable positions, position report, CFTC"
+  },
+  {
+    "code": "US-04",
+    "name": "Acquisition integration compliance onboarding",
+    "description": "Compliance workstream for acquired entities: exchange membership transfers, CFTC/NFA and FCA registration changes, control library mapping, surveillance coverage extension and harmonisation of policies across the enlarged group.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "SYSC, NFA Rule 2-9",
+    "keywords": "acquisition, integration, membership transfer, registration, onboarding, harmonisation, group controls"
+  },
+  {
+    "code": "EX-01",
+    "name": "Exchange position limit & accountability monitoring",
+    "description": "Monitoring of positions against LME, CME and ICE spot-month and all-month position limits and accountability levels, hedge exemption management, client position aggregation and breach escalation across exchange memberships.",
+    "owner": "Marcus Webb",
+    "department": "Market Making",
+    "sourcebooks": "Exchange Rulebooks, CFTC Part 150",
+    "keywords": "position limits, position accountability, spot month, hedge exemption, aggregation, LME, CME, ICE, breach"
+  },
+  {
+    "code": "EX-02",
+    "name": "EFRP & block trade compliance",
+    "description": "Controls over exchange-for-related-position and block trade execution and reporting: bona fide related position evidence, price and time reporting windows, prohibition of wash and prearranged trades under CME Rules 526/538 and equivalent LME/ICE rules.",
+    "owner": "Tom Beckett",
+    "department": "Agency & Execution - Energy",
+    "sourcebooks": "Exchange Rulebooks",
+    "keywords": "EFRP, exchange for related position, block trade, wash trade, prearranged, Rule 526, Rule 538, recordkeeping"
+  },
+  {
+    "code": "EX-03",
+    "name": "Exchange disciplinary notice review & conduct remediation",
+    "description": "Systematic review of LME, CME, ICE, CFTC and NFA disciplinary notices and enforcement actions for conduct relevant to the firm's trading, with read-across gap checks against surveillance scenarios (including disruptive trading under CME Rule 575) and remediation of identified weaknesses.",
+    "owner": "Rachel Adeyemi",
+    "department": "Compliance & Financial Crime",
+    "sourcebooks": "Exchange Rulebooks, MAR",
+    "keywords": "disciplinary, enforcement, summary fine, settlement of charges, business conduct committee, disruptive trading, Rule 575, read-across"
+  },
+  {
+    "code": "EX-04",
+    "name": "Exchange rulebook change management",
+    "description": "Tracking of exchange rule filings, member notices, circulars and Market Regulation Advisory Notices across LME, CME and ICE memberships, impact assessment against clearing and execution procedures, and controlled implementation of rulebook changes by their effective dates.",
+    "owner": "Elena Rossi",
+    "department": "Clearing",
+    "sourcebooks": "Exchange Rulebooks, CFTC Part 40",
+    "keywords": "rulebook, rule filing, rule amendment, member notice, circular, MRAN, rule certification, effective date, implementation"
   }
 ]

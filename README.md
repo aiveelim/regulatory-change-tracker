@@ -1,11 +1,12 @@
 # Regulatory Change Tracker (PoC)
 
-An automated regulatory change tracker for a UK FCA-regulated financial platform
-(modelled on a global commodities broker/clearer). It detects FCA regulatory
-changes, assesses their impact against an internal control library, routes them to the
-responsible department and compliance team, identifies gaps with recommended
-process/workflow/tooling updates, and tracks remediation through to a fully audited
-`compliant` state.
+An automated regulatory change tracker for a financial platform modelled on a global
+commodities broker/clearer with FCA and CFTC/NFA oversight and LME/CME/ICE exchange
+memberships. It detects regulatory changes across UK and US regulators and the
+exchange notice boards (rule filings and disciplinary notices), assesses their impact
+against an internal control library, routes them to the responsible department and
+compliance team, identifies gaps with recommended process/workflow/tooling updates,
+and tracks remediation through to a fully audited `compliant` state.
 
 **Stack highlights (a "what's possible" prototype):**
 
@@ -19,7 +20,8 @@ process/workflow/tooling updates, and tracks remediation through to a fully audi
 ## How it works
 
 ```
-FCA sources ──> ingest + dedupe ──> Tier 1 semantic scoring (free)
+FCA · CFTC · NFA        ──> ingest + dedupe ──> Tier 1 semantic scoring (free)
+LME · CME · ICE sources
                                          │  above threshold
                                          ▼
                              Tier 2 LLM assessment (Pydantic AI)
@@ -43,9 +45,11 @@ uv sync
 uv run streamlit run streamlit_app.py
 ```
 
-The app seeds itself on first run: 11 financial-firm-style departments, 23 controls mapped to FCA
-sourcebooks, 3 FCA sources and 3 curated demo changes (a CASS policy statement, a Market
-Watch surveillance letter, an operational resilience consultation).
+The app seeds itself on first run: 11 financial-firm-style departments, 31 controls mapped to
+FCA sourcebooks and US/exchange rulebooks, 15 sources (FCA feeds plus CFTC, NFA, LME, CME and
+ICE rule filings and disciplinary notices) and 8 curated demo changes spanning both
+jurisdictions (e.g. a CASS policy statement, a CFTC margin rule, an LME disciplinary notice,
+a CME Rule 575 advisory).
 
 ### Optional: enable the live LLM (Tier 2)
 
@@ -93,7 +97,7 @@ streamlit_app.py        entry point (Inbox)
 pages/                  change detail, controls, gap register, board, sources, dashboards, user guide
 src/
   db.py                 DuckDB schema + repository + seeding
-  ingestion.py          FCA RSS/page polling, content-hash dedupe
+  ingestion.py          RSS/JSON-API/page polling (FCA, CFTC, NFA, LME, CME, ICE), content-hash dedupe
   matching.py           Tier 1: Model2Vec + DuckDB cosine ranking + rule boosts
   assessment.py         Tier 2: Pydantic AI agent + fixture fallback
   alignment.py          department routing, gaps, recommendation lifecycle
@@ -108,6 +112,9 @@ docs/
 ## Scope notes
 
 This is a proof of concept: demo role switcher instead of SSO, poll-on-demand instead of
-background schedulers, fixture fallbacks instead of hard LLM dependencies, and UK FCA
-only (EU/US jurisdictions are a matter of adding sources and control tags). It does not
-constitute legal or regulatory advice.
+background schedulers, and fixture fallbacks instead of hard LLM dependencies. Coverage
+spans UK FCA, US CFTC/NFA and the LME/CME/ICE exchange notice boards; further
+jurisdictions are a matter of adding sources and control tags. Some exchange endpoints
+sit behind bot protection (notably CME and LME), so live polls from blocked networks
+record an error status and the demo falls back to bundled fixtures. It does not constitute legal
+or regulatory advice.

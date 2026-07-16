@@ -9,7 +9,7 @@ timestamp: 2026-07-10
 
 # FCA Policy Statements page
 
-A monitored listing page (not a feed). [FCA ingestion](../systems/fca-ingestion.md) hashes
+A monitored listing page (not a feed). [Multi-source ingestion](../systems/multi-source-ingestion.md) hashes
 the page body on each poll; when the hash moves, a "page updated" change marker is created
 for a human to review the new publications.
 

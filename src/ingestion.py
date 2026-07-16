@@ -1,8 +1,16 @@
-"""FCA source polling: RSS + page fetch, content-hash dedupe, manual entry."""
+"""Regulatory source polling: RSS + JSON APIs + page fetch, content-hash dedupe, manual entry.
+
+Covers FCA feeds plus US/exchange venues (CFTC, NFA, LME, CME, ICE). Structured
+listing endpoints (`json_api`) are configured per source in
+data/fixtures/sources.json, so new venues rarely need code changes.
+"""
 
 from __future__ import annotations
 
 import hashlib
+import json
+import re
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -10,6 +18,11 @@ from . import db
 
 FETCH_TIMEOUT = 12.0
 USER_AGENT = "RegulatoryChangeTracker-PoC/0.1 (compliance monitoring demo)"
+
+# Words that mark an individual notice as disciplinary regardless of source default.
+DISCIPLINARY_MARKERS = ("disciplin", "enforcement", "sanction", "summary action", "summary fine")
+
+_DATE_FORMATS = ("%Y-%m-%d", "%d %b %Y", "%b %d %Y", "%b %d, %Y")
 
 
 def content_hash(*parts: str) -> str:
@@ -25,6 +38,8 @@ def add_change(
     published_at,
     fixture_key: str | None = None,
     actor: str = "system",
+    jurisdiction: str = "UK",
+    category: str | None = None,
 ) -> str | None:
     """Insert a change if its content hash is new. Returns change id or None if duplicate."""
     h = content_hash(title, summary or "", raw_text or "", source_url or "")
@@ -33,30 +48,62 @@ def add_change(
     change_id = db.new_id()
     db.x(
         """INSERT INTO changes (id, title, summary, source_name, source_url, published_at,
-           raw_text, content_hash, status, priority, jurisdiction, fixture_key, created_at, embedding)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, 'UK', ?, ?, NULL)""",
-        [change_id, title, summary, source_name, source_url, published_at, raw_text, h, fixture_key, db.now()],
+           raw_text, content_hash, status, priority, jurisdiction, category, fixture_key, created_at, embedding)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, ?, ?, ?, ?, NULL)""",
+        [
+            change_id,
+            title,
+            summary,
+            source_name,
+            source_url,
+            published_at,
+            raw_text,
+            h,
+            jurisdiction,
+            category,
+            fixture_key,
+            db.now(),
+        ],
     )
     db.audit(actor, "change", change_id, "created", f"from {source_name}")
     return change_id
 
 
 def load_demo_fixtures(actor: str = "system") -> int:
-    """Load bundled FCA fixture items (idempotent thanks to hash dedupe)."""
+    """Load bundled fixture items and advance any with a `demo` lifecycle target.
+
+    Idempotent thanks to content-hash dedupe: only newly inserted rows are scored
+    and advanced into pre-canned stages.
+    """
+    from . import demo as demo_seed
+    from . import matching
+
     added = 0
-    for item in db.load_fixture("fca_demo_changes.json"):
-        cid = add_change(
-            title=item["title"],
-            summary=item["summary"],
-            raw_text=item["raw_text"],
-            source_name=item["source_name"],
-            source_url=item["source_url"],
-            published_at=item["published_at"],
-            fixture_key=item["fixture_key"],
-            actor=actor,
-        )
-        if cid:
-            added += 1
+    new_items: list[tuple[str, dict]] = []
+    for fixture_file in ("fca_demo_changes.json", "us_demo_changes.json"):
+        for item in db.load_fixture(fixture_file):
+            cid = add_change(
+                title=item["title"],
+                summary=item["summary"],
+                raw_text=item["raw_text"],
+                source_name=item["source_name"],
+                source_url=item["source_url"],
+                published_at=item["published_at"],
+                fixture_key=item.get("fixture_key"),
+                actor=actor,
+                jurisdiction=item.get("jurisdiction", "UK"),
+                category=item.get("category"),
+            )
+            if cid:
+                added += 1
+                new_items.append((cid, item))
+
+    for cid, item in new_items:
+        demo_cfg = item.get("demo")
+        if demo_cfg and (demo_cfg.get("status") or "new") != "new":
+            demo_seed.advance_demo_change(cid, demo_cfg)
+        else:
+            matching.score_change(cid)
     return added
 
 
@@ -65,6 +112,8 @@ def poll_source(source: dict, limit: int = 10) -> tuple[int, str]:
     try:
         if source["source_type"] == "rss":
             new = _poll_rss(source, limit)
+        elif source["source_type"] == "json_api":
+            new = _poll_json_api(source, limit=25)
         else:
             new = _poll_page(source)
         status = "ok"
@@ -109,6 +158,113 @@ def _poll_rss(source: dict, limit: int) -> int:
             source_name=source["name"],
             source_url=link,
             published_at=published,
+            jurisdiction=source.get("jurisdiction") or "UK",
+            category=_categorise(source.get("category"), title, summary, link),
+        )
+        if cid:
+            added += 1
+    return added
+
+
+def _substitute_placeholders(url: str) -> str:
+    """Fill rolling {year}/{from_date}/{to_date} tokens in configured endpoint URLs."""
+    today = datetime.now(UTC).date()
+    return (
+        url.replace("{year}", str(today.year))
+        .replace("{from_date}", (today - timedelta(days=365)).isoformat())
+        .replace("{to_date}", (today + timedelta(days=30)).isoformat())
+    )
+
+
+def _parse_date(value: str | None):
+    if not value:
+        return None
+    text = value.strip()
+    # Listing rows like "Notice & Effective Date: Jul 15, 2026" - pull the first date out.
+    match = re.search(r"[A-Z][a-z]{2}\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4}|\d{4}-\d{2}-\d{2}", text)
+    if match:
+        text = match.group(0)
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def _categorise(default: str | None, *texts) -> str | None:
+    """Per-item category: flag disciplinary items even on mixed notice feeds."""
+    if default == "disciplinary":
+        return default
+    for text in texts:
+        if isinstance(text, list):
+            text = " ".join(str(t) for t in text)
+        if text and any(marker in str(text).lower() for marker in DISCIPLINARY_MARKERS):
+            return "disciplinary"
+    return default
+
+
+def _extract_html_item(item: dict, html_cfg: dict) -> dict:
+    """Pull title/date/category out of an embedded HTML blob (CME notice search rows)."""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(item.get(html_cfg["html_key"], ""), "html.parser")
+    title_el = soup.select_one(html_cfg["title_selector"])
+    date_el = soup.select_one(html_cfg["date_selector"])
+    category_el = soup.select_one(html_cfg.get("category_selector", "")) if html_cfg.get("category_selector") else None
+    return {
+        "title": title_el.get_text(strip=True) if title_el else "",
+        "date": date_el.get_text(" ", strip=True) if date_el else "",
+        "category": category_el.get_text(strip=True) if category_el else "",
+    }
+
+
+def _poll_json_api(source: dict, limit: int = 25) -> int:
+    """Poll a structured JSON listing endpoint; one change per listed notice/filing."""
+    cfg = source.get("config") or {}
+    if isinstance(cfg, str):
+        cfg = json.loads(cfg)
+    url = _substitute_placeholders(source["url"])
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json, text/plain, */*"}
+    method = cfg.get("method", "GET").upper()
+    resp = httpx.request(method, url, timeout=FETCH_TIMEOUT, headers=headers, follow_redirects=True)
+    resp.raise_for_status()
+    payload = resp.json()
+
+    items = payload
+    for part in cfg.get("items_path", "").split("."):
+        if part:
+            items = items.get(part, [])
+    if not isinstance(items, list):
+        raise ValueError("items_path did not resolve to a list")
+
+    added = 0
+    for item in items[:limit]:
+        link = str(item.get(cfg.get("url_key", "url"), "") or "")
+        if link and not link.startswith("http"):
+            link = cfg.get("base_url", "") + link
+        if "html_item" in cfg:
+            parsed = _extract_html_item(item, cfg["html_item"])
+            title = parsed["title"]
+            summary = ""
+            published = _parse_date(parsed["date"])
+            item_category = parsed["category"]
+        else:
+            title = str(item.get(cfg.get("title_key", "title"), "") or "").strip()
+            summary = str(item.get(cfg.get("summary_key", ""), "") or "").strip()
+            published = _parse_date(str(item.get(cfg.get("date_key", ""), "") or ""))
+            item_category = item.get(cfg.get("category_key", ""), "")
+        if not title:
+            continue
+        cid = add_change(
+            title=title,
+            summary=summary[:2000],
+            raw_text=summary or title,
+            source_name=source["name"],
+            source_url=link or source["url"],
+            published_at=published,
+            jurisdiction=source.get("jurisdiction") or "UK",
+            category=_categorise(source.get("category"), item_category, title, link),
         )
         if cid:
             added += 1
@@ -131,6 +287,8 @@ def _poll_page(source: dict) -> int:
         source_name=source["name"],
         source_url=source["url"],
         published_at=db.now(),
+        jurisdiction=source.get("jurisdiction") or "UK",
+        category=source.get("category"),
     )
     # add_change hashes title+summary; store page-content hash instead for move detection
     if cid:

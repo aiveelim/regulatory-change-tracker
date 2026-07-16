@@ -23,8 +23,9 @@ st.header("The platform in 60 seconds")
 
 st.markdown(
     """
-The tracker watches **UK FCA publications**, and for each relevant change walks it
-through a fixed lifecycle until the firm is demonstrably compliant:
+The tracker watches **UK FCA publications, US CFTC and NFA feeds, and LME/CME/ICE
+exchange notices** (rule filings and disciplinary actions), and for each relevant
+change walks it through a fixed lifecycle until the firm is demonstrably compliant:
 
 1. **The system reads** - feeds are polled, duplicates removed, and every new item is
    scored against the firm's control library (Tier 1, free). Promising items get an
@@ -82,7 +83,11 @@ st.info(
     "**The two gates to remember:** a change cannot move to *remediating* while any "
     "recommendation is still `proposed`, and cannot move to *compliant* while any task "
     "is not `done` or `waived`. If a lifecycle button refuses, one of these gates is "
-    "the reason - the error message tells you how many items are outstanding."
+    "the reason - the error message tells you how many items are outstanding.\n\n"
+    "**Demo tip:** a fresh database ships with pre-canned examples already parked in "
+    "every stage (including dismissed), with mixed task lanes and recommendation "
+    "decisions so the inbox, gap register, remediation board and dashboard are "
+    "populated. Use **Sources → Reset database** to restore them."
 )
 
 # ======================================================================================
@@ -224,7 +229,8 @@ with tab_lead:
 - **Gap Register** - the cross-change view of every gap, filterable by department,
   category, severity and recommendation status. Useful for spotting the same gap
   recurring across regulations.
-- **Sources** - manage the FCA feeds, reload demo fixtures, or reset the database.
+- **Sources** - manage the regulator and exchange feeds, reload demo fixtures, or
+  reset the database.
 """
         )
 
@@ -372,9 +378,9 @@ with tab_system:
     st.markdown(
         """
 #### What runs automatically
-1. **Polling** - configured FCA RSS feeds and page monitors are polled when the
-   Sources page is visited, throttled to once per 30 minutes (or on demand via
-   **Poll now**).
+1. **Polling** - configured RSS feeds (FCA, CFTC, NFA), JSON listing APIs (LME,
+   CME, ICE, Federal Register) and page monitors are polled when the Sources page
+   is visited, throttled to once per 30 minutes (or on demand via **Poll now**).
 2. **Dedupe** - each item is hashed (SHA-256 of title + summary + URL); re-polls
    never create duplicate changes.
 3. **Tier 1 scoring (free)** - every new change is embedded in-process (Model2Vec)
@@ -410,7 +416,7 @@ with st.expander("🗺️ Page map - what each page is for"):
 | **Controls Library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
 | **Gap Register** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
 | **Remediation Board** | Kanban of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
-| **Sources** | FCA feed management, poll now, demo fixtures, database reset | Compliance Lead / admin |
+| **Sources** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
 | **Compliance Dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
 | **Implementation** | Architecture, AI pipeline, cost model, productionisation notes | Technical audiences |
 | **User Guide** | This page | Everyone |

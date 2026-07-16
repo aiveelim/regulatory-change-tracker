@@ -1,0 +1,86 @@
+[
+  {
+    "fixture_key": "cftc_margin",
+    "title": "CFTC Approves Final Rule Amending Margin Requirements for Uncleared Swaps",
+    "summary": "The CFTC has adopted amendments to margin requirements for uncleared swaps for swap dealers and major swap participants without a prudential regulator, revising minimum transfer amounts, eligible collateral haircuts and documentation requirements.",
+    "source_name": "CFTC Federal Register Final Rules (fixture)",
+    "source_url": "https://www.federalregister.gov/documents/2026/07/13/2026-07643/margin-requirements-for-uncleared-swaps",
+    "published_at": "2026-07-13T09:00:00",
+    "jurisdiction": "US",
+    "category": "rule_filing",
+    "raw_text": "The Commodity Futures Trading Commission is adopting amendments to its margin requirements for uncleared swaps for swap dealers and major swap participants for which there is no prudential regulator. Key changes include: (1) a revised minimum transfer amount of $500,000 for initial and variation margin combined, with a separate $50,000 minimum transfer amount permitted for separately managed accounts; (2) amended haircut schedules for eligible collateral including money market funds; (3) codified relief permitting the use of standard industry documentation for margin calculation dispute resolution; and (4) clarified timing requirements for the collection and posting of variation margin for swaps with counterparties in different time zones. Swap dealers must update margin policies, collateral schedules, custodial arrangements and counterparty documentation. Compliance date is 1 April 2027.",
+    "demo": {
+      "status": "aligning",
+      "reason": "Demo: US rule filing in department alignment"
+    }
+  },
+  {
+    "title": "NFA Notice to Members I-26-18: Enhanced supervision requirements for branch offices and remote associated persons",
+    "summary": "NFA reminds FCM and IB Members of diligent supervision obligations under NFA Compliance Rule 2-9 for branch offices and remote APs, and sets out new annual branch inspection documentation standards effective 1 December 2026.",
+    "source_name": "NFA Notices to Members (fixture)",
+    "source_url": "https://www.nfa.futures.org/news/newsNotice.asp?ArticleID=I-26-18",
+    "published_at": "2026-06-30T14:00:00",
+    "jurisdiction": "US",
+    "category": "notice",
+    "raw_text": "NFA Notice to Members I-26-18. NFA's Board has approved amendments to the Interpretive Notice to NFA Compliance Rule 2-9 regarding supervision of branch offices and guaranteed IBs. Effective 1 December 2026, Members must: (1) perform and document risk-based annual inspections of each branch office, with on-site inspections required at least every three years; (2) maintain written supervisory procedures addressing remote associated persons including trade approval, communications capture and annual attestations; (3) ensure branch office managers hold appropriate principal registrations; and (4) retain inspection workpapers for five years. FCM and IB Members should review their supervisory frameworks, inspection calendars and written supervisory procedures for conformity. Members with acquired branch networks should pay particular attention to harmonising legacy supervision programs.",
+    "demo": {
+      "status": "triaged",
+      "reason": "Demo: accepted as relevant, awaiting assessment"
+    }
+  },
+  {
+    "title": "LME Disciplinary Notice 26/201: Disciplinary action against a Category 2 Member for position reporting failures",
+    "summary": "The LME has settled disciplinary proceedings against a Category 2 Member for breaches of commodity position reporting requirements and inadequate risk systems under the LME Rulebook, with a financial penalty of £180,000.",
+    "source_name": "LME Notices (fixture)",
+    "source_url": "https://www.lme.com/api/sitecore/MemberNoticesSearchApi/Download?id=fixture-26-201",
+    "published_at": "2026-07-06T08:00:00",
+    "jurisdiction": "UK",
+    "category": "disciplinary",
+    "raw_text": "Ref: 26/201. Classification: Disciplinary. This Notice records a settlement between the London Metal Exchange and a Category 2 Member, which includes a financial penalty of £180,000. Following an investigation, the LME found that the Member submitted inaccurate Commodity Position Reports (CPRs) on multiple occasions and failed to organise and control its affairs in a responsible and effective manner with appropriate and adequate risk management systems, in breach of Regulation 12.6(c) of Part 2 and Regulation 5.7.4 of Part 3 of the LME Rulebook and the Position Management Notice. Members are reminded that they must have adequate systems and controls to submit accurate and timely position reports, including for client positions carried on an omnibus basis, and should review reconciliation controls between front office systems and CPR submissions.",
+    "demo": {
+      "status": "dismissed",
+      "reason": "Demo: third-party member disciplinary — monitor for read-across only, no firm action required"
+    }
+  },
+  {
+    "fixture_key": "cme_rule575",
+    "title": "CME Group Market Regulation Advisory Notice RA2609-5: Disruptive Practices Prohibited (Rule 575)",
+    "summary": "CME Group has issued an updated MRAN on Rule 575 disruptive trading prohibitions, adding guidance on messaging patterns indicative of spoofing in implied-eligible spread markets and clarifying supervisory expectations for firms with direct access clients.",
+    "source_name": "CME Market Regulation Notices (fixture)",
+    "source_url": "https://www.cmegroup.com/notices/market-regulation/2026/07/ra2609-5.html",
+    "published_at": "2026-07-08T15:00:00",
+    "jurisdiction": "US",
+    "category": "rule_filing",
+    "raw_text": "Market Regulation Advisory Notice RA2609-5, effective 1 September 2026, supersedes RA2402-5 and answers frequently asked questions on CME, CBOT, NYMEX and COMEX Rule 575 (Disruptive Practices Prohibited). The updated guidance: (1) describes order messaging patterns in implied-eligible spread markets that may evidence intent to cancel before execution; (2) clarifies that clearing members providing direct access must have pre- and post-trade surveillance reasonably designed to detect disruptive messaging by their clients, and may be held responsible for failure to supervise; (3) reiterates that flipping activity and quote stuffing may violate Rule 575 irrespective of profit; and (4) sets out record retention expectations for order intent evidence. Firms handling client flow or trading as principal on CME Group markets should recalibrate surveillance scenarios and refresh trader training against the revised guidance.",
+    "demo": {
+      "status": "remediating",
+      "reason": "Demo: US exchange remediation showing done and waived tasks alongside open work",
+      "task_statuses": ["open", "done", "waived"]
+    }
+  },
+  {
+    "title": "ICE Futures Europe Circular 26/112: Amendments to position limits and reporting for Softs contracts",
+    "summary": "ICE Futures Europe is amending spot-month position limits for Cocoa and Robusta Coffee contracts, introducing revised delivery-month accountability levels and updated large position reporting timelines effective 1 October 2026.",
+    "source_name": "ICE Futures Europe Circulars (fixture)",
+    "source_url": "https://www.ice.com/publicdocs/circulars/26112.pdf",
+    "published_at": "2026-07-09T10:00:00",
+    "jurisdiction": "UK",
+    "category": "notice",
+    "raw_text": "Circular 26/112. ICE Futures Europe advises Members that, following consultation and with FCA non-objection, the Exchange is amending the position management regime for Softs contracts effective 1 October 2026: (1) spot-month position limits for Cocoa reduce from 7,500 to 6,000 lots and for Robusta Coffee from 5,000 to 4,200 lots; (2) delivery-month accountability levels are introduced at 75% of the applicable limit with mandatory intentions reporting; (3) large position reports must be submitted by 09:00 London time on T+1, including attribution of client omnibus positions; and (4) hedge exemption applications must be renewed annually with supporting physical exposure evidence. Members and clearing firms should update position monitoring thresholds, client agreements and reporting workflows. Please ensure the appropriate members of staff within your organisation are advised of the content of this Circular."
+  },
+  {
+    "fixture_key": "cftc_enforcement",
+    "title": "CFTC Orders FCM to Pay $2.5 Million for Customer Funds Segregation Failures",
+    "summary": "The CFTC has entered an order finding that an FCM failed to maintain sufficient residual interest in customer segregated accounts and submitted inaccurate daily segregation computations, in violation of CEA sections and CFTC Part 1.20 / 1.23 requirements.",
+    "source_name": "CFTC Enforcement (fixture)",
+    "source_url": "https://www.cftc.gov/PressRoom/PressReleases/fixture-2026-segregation",
+    "published_at": "2026-07-01T16:00:00",
+    "jurisdiction": "US",
+    "category": "disciplinary",
+    "raw_text": "The Commodity Futures Trading Commission issued an order filing and settling charges against a futures commission merchant for failing to diligently supervise the handling of customer funds. The order finds that on multiple days the FCM's residual interest in customer segregated accounts fell below the amount required to cover undermargined customer accounts, and that daily segregation statements submitted to the CFTC and the firm's DSRO contained material computational errors. The FCM is ordered to pay a $2.5 million civil monetary penalty, to retain an independent consultant to review segregation procedures, and to enhance its residual interest monitoring and same-day under-segregation escalation. Other FCMs should treat this as a read-across: residual interest policies, automated under-segregation alerts, and dual-control over segregation computations warrant immediate review.",
+    "demo": {
+      "status": "assessing",
+      "reason": "Demo: critical US enforcement read-across under assessment"
+    }
+  }
+]

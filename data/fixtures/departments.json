@@ -4,7 +4,7 @@
     "function_type": "segment",
     "head": "Elena Rossi",
     "compliance_team": "Clearing Compliance",
-    "keywords": "clearing, CCP, exchange, margin, default fund, client money, CASS, LME, ICE, CME",
+    "keywords": "clearing, CCP, exchange, margin, default fund, client money, CASS, LME, ICE, CME, CFTC, FCM, customer funds, rulebook, member notice",
     "profile": "Interface between exchanges and clients. Provides connectivity to over 60 exchanges and central clearing houses, margin management, client money segregation and default management for listed derivatives across metals, energy and agricultural markets."
   },
   {
@@ -68,7 +68,7 @@
     "function_type": "support",
     "head": "Rachel Adeyemi",
     "compliance_team": "Central Compliance",
-    "keywords": "AML, financial crime, sanctions, KYC, onboarding, SMCR, conduct, surveillance, conflicts of interest, training",
+    "keywords": "AML, financial crime, sanctions, KYC, onboarding, SMCR, conduct, surveillance, conflicts of interest, training, CFTC, NFA, disciplinary, enforcement, registration, supervision",
     "profile": "Firm-wide compliance function: financial crime prevention, AML and sanctions screening, SMCR governance, conduct rules, conflicts management and compliance monitoring."
   },
   {

@@ -1,4 +1,4 @@
-"""Sources: configured FCA feeds/pages, poll status, manual poll."""
+"""Sources: configured regulatory feeds/pages (FCA, CFTC, NFA, LME, CME, ICE), poll status, manual poll."""
 
 import streamlit as st
 
@@ -11,15 +11,16 @@ bootstrap()
 actor = sidebar()
 
 st.title("📶 Regulatory sources")
-st.caption(
-    "Configured UK FCA sources. Sources auto-poll when this page is visited (throttled to "
-    "once per 30 minutes); use Poll now to force a fetch. Bundled fixture items keep the "
-    "demo working offline."
-)
+    st.caption(
+        "Configured regulator and exchange sources: UK FCA, US CFTC/NFA, and LME/CME/ICE "
+        "rule filings and disciplinary notices. Sources auto-poll when this page is visited "
+        "(throttled to once per 30 minutes); use Poll now to force a fetch. Bundled fixture "
+        "items keep the demo working offline and are pre-advanced across every lifecycle stage."
+    )
 
 col1, col2 = st.columns([1, 1])
 if col1.button("🔄 Poll sources now", type="primary"):
-    with st.spinner("Polling FCA sources..."):
+    with st.spinner("Polling regulatory sources..."):
         results = ingestion.poll_all()
     new_total = sum(r["new"] for r in results)
     for r in results:
@@ -41,11 +42,13 @@ auto = throttled_poll()
 st.caption("Last auto-poll results: " + ", ".join(f"{r['name']}: {r['status']}" for r in auto))
 
 st.subheader("Configured sources")
-sources = db.q("SELECT * FROM sources ORDER BY name")
+sources = db.q("SELECT * FROM sources ORDER BY jurisdiction, name")
 st.dataframe(
     [
         {
             "Source": s["name"],
+            "Jurisdiction": s["jurisdiction"] or "-",
+            "Category": s["category"] or "-",
             "Type": s["source_type"],
             "URL": s["url"],
             "Last checked": s["last_checked"],

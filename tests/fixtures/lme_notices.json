@@ -1,0 +1,58 @@
+{
+  "Results": [
+    {
+      "Note": "All LME Clear members",
+      "Categories": ["Risk"],
+      "ReferenceNumber": "26/030",
+      "Id": "{D64DDB1F-37C0-4152-963D-1ED33FC323F0}",
+      "Title": "26 030 LME Clear Margin Parameters July 26 v1",
+      "LinkText": "Download notice",
+      "Description": "LME Clear Members are advised that new SPAN margin parameters have been set, as marked in the SPAN Margin Parameter spreadsheet located here",
+      "ContentType": "Clearing Circular",
+      "PageTypeTag": "Clearing Circular",
+      "PageTemplate": "Member notice page",
+      "Url": "https://www.lme.com/api/sitecore/MemberNoticesSearchApi/Download?id=d64ddb1f-37c0-4152-963d-1ed33fc323f0",
+      "Date": "15 Jul 2026",
+      "LoginText": "Login to download",
+      "OnlyForRegisteredUsers": false
+    },
+    {
+      "Note": "All members and other interested parties",
+      "Categories": ["Disciplinary"],
+      "ReferenceNumber": "26/184",
+      "Id": "{87D5B6A6-88C1-4799-9C1F-AD89F2389520}",
+      "Title": "26 184 Membership Disciplinary Fixed Penalties for Fixed Penalty Offences",
+      "LinkText": "Download notice",
+      "Description": "This Notice amends and replaces Notice 26/182, and sets out conduct which constitutes a Fixed Penalty Offence (as defined below) and the Fixed Penalty (as defined below) that shall be imposed in respect of each Fixed Penalty Offence.",
+      "ContentType": "Member Notice",
+      "PageTypeTag": "Member Notice",
+      "PageTemplate": "Member notice page",
+      "Url": "https://www.lme.com/api/sitecore/MemberNoticesSearchApi/Download?id=87d5b6a6-88c1-4799-9c1f-ad89f2389520",
+      "Date": "07 Jul 2026",
+      "LoginText": "Login to download",
+      "OnlyForRegisteredUsers": false
+    },
+    {
+      "Note": "All members, warehouse companies and their London agents and other interested parties",
+      "Categories": ["Warehousing"],
+      "ReferenceNumber": "26/183",
+      "Id": "{CABA9599-890C-4648-9E39-21A1EDC942F0}",
+      "Title": "26 183 Warehouses Additionally Listed for Copper",
+      "LinkText": "Download notice",
+      "Description": "Please note that the under-mentioned warehouses are additionally listed for copper with effect from 6 October 2026 but can only warrant copper with effect from 13 October 2026.",
+      "ContentType": "Member Notice",
+      "PageTypeTag": "Member Notice",
+      "PageTemplate": "Member notice page",
+      "Url": "https://www.lme.com/api/sitecore/MemberNoticesSearchApi/Download?id=caba9599-890c-4648-9e39-21a1edc942f0",
+      "Date": "06 Jul 2026",
+      "LoginText": "Login to download",
+      "OnlyForRegisteredUsers": false
+    }
+  ],
+  "ResultsText": "2007 Results found",
+  "NoResultsText": "Unfortunately we were unable to find any results",
+  "CurrentSite": null,
+  "PageNumber": 1,
+  "TotalPages": 201,
+  "TotalResults": 2007
+}

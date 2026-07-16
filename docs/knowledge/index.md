@@ -10,9 +10,10 @@ timestamp: 2026-07-10
 # Regulatory Change Tracker - knowledge bundle
 
 This bundle catalogues the knowledge behind the Regulatory Change Tracker proof of
-concept: an automated pipeline that detects UK FCA regulatory changes, assesses their
-impact on the firm's control library, aligns them to responsible departments,
-identifies gaps and tracks remediation to a compliant state.
+concept: an automated pipeline that detects regulatory changes from the UK FCA, the
+US CFTC and NFA, and the LME/CME/ICE exchanges (rule filings and disciplinary
+notices), assesses their impact on the firm's control library, aligns them to
+responsible departments, identifies gaps and tracks remediation to a compliant state.
 
 ## Processes
 
@@ -43,7 +44,7 @@ identifies gaps and tracks remediation to a compliant state.
 
 - [Streamlit application](systems/streamlit-app.md)
 - [DuckDB store](systems/duckdb-store.md)
-- [FCA ingestion](systems/fca-ingestion.md)
+- [Multi-source ingestion](systems/multi-source-ingestion.md)
 - [Tiered AI pipeline](systems/tiered-ai-pipeline.md)
 
 ## Metrics
@@ -59,3 +60,9 @@ identifies gaps and tracks remediation to a compliant state.
 - [FCA News RSS](sources/fca-news-rss.md)
 - [FCA Publications RSS](sources/fca-publications-rss.md)
 - [FCA Policy Statements page](sources/fca-policy-statements-page.md)
+- [CFTC Enforcement Press Releases RSS](sources/cftc-enforcement-rss.md)
+- [CFTC Federal Register rules (JSON API)](sources/cftc-federal-register-rules.md)
+- [NFA RSS feeds](sources/nfa-rss-feeds.md)
+- [LME Notices API](sources/lme-notices.md)
+- [CME Notice Search API](sources/cme-notices.md)
+- [ICE Futures notices and circulars API](sources/ice-notices.md)

@@ -19,17 +19,28 @@ actor = sidebar()
 
 st.title("📡 Regulatory change inbox")
 st.caption(
-    "New and in-flight UK FCA regulatory changes, scored by the Tier 1 semantic matcher. "
-    "Open a change to assess impact, align departments and track remediation."
+    "New and in-flight regulatory changes from the FCA, CFTC, NFA and the LME/CME/ICE "
+    "exchanges, scored by the Tier 1 semantic matcher. Open a change to assess impact, "
+    "align departments and track remediation."
 )
 
-col_filter, col_add = st.columns([3, 1])
-with col_filter:
+col_status, col_jur, col_src, col_add = st.columns([3, 1, 2, 1])
+with col_status:
     show_statuses = st.multiselect(
         "Status filter",
         ["new", "triaged", "assessing", "aligning", "remediating", "compliant", "dismissed"],
         default=["new", "triaged", "assessing", "aligning", "remediating"],
     )
+with col_jur:
+    jurisdictions = [r["jurisdiction"] for r in db.q(
+        "SELECT DISTINCT jurisdiction FROM changes WHERE jurisdiction IS NOT NULL ORDER BY jurisdiction"
+    )]
+    show_jurisdiction = st.selectbox("Jurisdiction", ["All", *jurisdictions])
+with col_src:
+    source_names = [r["source_name"] for r in db.q(
+        "SELECT DISTINCT source_name FROM changes WHERE source_name IS NOT NULL ORDER BY source_name"
+    )]
+    show_source = st.selectbox("Source", ["All", *source_names])
 
 
 @st.dialog("Add regulatory change manually")
@@ -58,7 +69,7 @@ def add_change_dialog():
 
 with col_add:
     st.write("")
-    if st.button("➕ Add change manually", use_container_width=True):
+    if st.button("➕ Add change", use_container_width=True):
         add_change_dialog()
 
 changes = db.q(
@@ -72,6 +83,10 @@ changes = db.q(
     """
 )
 changes = [c for c in changes if c["status"] in show_statuses]
+if show_jurisdiction != "All":
+    changes = [c for c in changes if c["jurisdiction"] == show_jurisdiction]
+if show_source != "All":
+    changes = [c for c in changes if c["source_name"] == show_source]
 
 if not changes:
     st.info("No changes match the current filter. Poll sources from the Sources page or add one manually.")
@@ -81,9 +96,13 @@ for ch in changes:
         left, mid, right = st.columns([6, 3, 2])
         with left:
             st.markdown(f"**{ch['title']}**")
+            meta = f"{ch['jurisdiction'] or '?'} · {ch['category'] or 'uncategorised'} · "
             st.caption(
-                f"{ch['source_name'] or 'Unknown source'} · published "
-                f"{ch['published_at']:%d %b %Y}" if ch["published_at"] else ch["source_name"] or ""
+                meta + (
+                    f"{ch['source_name'] or 'Unknown source'} · published {ch['published_at']:%d %b %Y}"
+                    if ch["published_at"]
+                    else ch["source_name"] or ""
+                )
             )
         with mid:
             st.markdown(f"{status_label(ch['status'])} · {severity_badge(ch['priority'])}")

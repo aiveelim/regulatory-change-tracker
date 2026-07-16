@@ -13,6 +13,6 @@ The highest-value feed for this tracker: policy statements (final rules), consul
 papers, finalised guidance and newsletters such as Market Watch all flow through FCA
 publications.
 
-- Polled by [FCA ingestion](../systems/fca-ingestion.md).
+- Polled by [Multi-source ingestion](../systems/multi-source-ingestion.md).
 - The bundled demo fixtures are modelled on typical items from this feed.
 - Citation: [FCA publications](https://www.fca.org.uk/publications).
