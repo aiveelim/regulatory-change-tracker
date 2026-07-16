@@ -195,6 +195,19 @@ CREATE TABLE IF NOT EXISTS ai_usage (
     completion_tokens INTEGER,
     purpose TEXT
 );
+
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT,
+    role TEXT,                              -- assigned persona (NULL until confirmed)
+    requested_role TEXT,                    -- persona requested at sign-up
+    status TEXT NOT NULL DEFAULT 'pending', -- pending | active | suspended
+    created_at TIMESTAMP,
+    confirmed_by TEXT,                      -- IT Owner (or Super User) who confirmed
+    confirmed_at TIMESTAMP,
+    note TEXT
+);
 """
 
 
@@ -334,7 +347,59 @@ def _seed_locked(embed_fn) -> None:
             ],
         )
 
-    audit("system", "database", "seed", "seeded", "Departments, controls and sources seeded from fixtures")
+    for u in load_fixture("users.json"):
+        confirmed = u.get("status") == "active"
+        x(
+            """INSERT INTO users
+               (id, name, email, role, requested_role, status, created_at, confirmed_by, confirmed_at, note)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            [
+                new_id(),
+                u["name"],
+                u.get("email"),
+                u.get("role") if confirmed else None,
+                u.get("requested_role") or u.get("role"),
+                u.get("status", "pending"),
+                now(),
+                "system (seed)" if confirmed else None,
+                now() if confirmed else None,
+                u.get("note"),
+            ],
+        )
+
+    audit("system", "database", "seed", "seeded",
+          "Departments, controls, sources and users seeded from fixtures")
+
+
+def seed_users_if_empty() -> None:
+    """Seed the users directory from fixtures if empty.
+
+    The users table was added after the original schema, so a database seeded by
+    an earlier version has the (empty) table but no demo users. This backfills it
+    without requiring a full database reset.
+    """
+    with _lock:
+        if q("SELECT count(*) AS n FROM users")[0]["n"] > 0:
+            return
+        for u in load_fixture("users.json"):
+            confirmed = u.get("status") == "active"
+            x(
+                """INSERT INTO users
+                   (id, name, email, role, requested_role, status, created_at, confirmed_by, confirmed_at, note)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                [
+                    new_id(),
+                    u["name"],
+                    u.get("email"),
+                    u.get("role") if confirmed else None,
+                    u.get("requested_role") or u.get("role"),
+                    u.get("status", "pending"),
+                    now(),
+                    "system (seed)" if confirmed else None,
+                    now() if confirmed else None,
+                    u.get("note"),
+                ],
+            )
 
 
 def reset() -> None:

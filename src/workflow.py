@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import db
+from . import access, db
 
 LEAD_ROLE = "Compliance Lead"
 
@@ -22,7 +22,7 @@ TASK_STATUSES = ["open", "in_progress", "blocked", "done", "waived"]
 
 
 def transition(change_id: str, to_status: str, actor: str, reason: str = "") -> tuple[bool, str]:
-    if actor != LEAD_ROLE:
+    if not access.can(actor, "manage_lifecycle"):
         return False, "Only the Compliance Lead can change the lifecycle."
     change = db.q("SELECT * FROM changes WHERE id = ?", [change_id])[0]
     current = change["status"]
@@ -53,7 +53,7 @@ def transition(change_id: str, to_status: str, actor: str, reason: str = "") -> 
 
 def set_task_status(task_id: str, status: str, actor: str, note: str = "") -> None:
     if status == "waived":
-        if actor != LEAD_ROLE:
+        if not access.can(actor, "waive_task"):
             raise PermissionError("Only the Compliance Lead can waive a task.")
         if not note.strip():
             raise ValueError("A waive reason is required.")

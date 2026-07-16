@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from . import db, ingestion, matching
-
-ROLES = ["Compliance Lead", "Control Owner"]
+from . import access, db, ingestion, matching
 
 SEVERITY_COLORS = {"low": "🟢", "medium": "🟡", "high": "🟠", "critical": "🔴", None: "⚪"}
 STATUS_LABELS = {
@@ -46,11 +44,17 @@ def throttled_poll() -> list[dict]:
 
 
 def sidebar() -> str:
-    """Common sidebar: role switcher, notifications, AI usage. Returns actor name."""
-    st.sidebar.divider()
-    st.sidebar.subheader("Regulatory Change Tracker")
-    st.sidebar.caption("PoC for Regulated Financial Firm - FCA · CFTC · NFA · LME · CME · ICE")
-    role = st.sidebar.radio("Acting as", ROLES, key="role")
+    """Common sidebar chrome: notifications and AI usage, scoped by persona.
+
+    The persona is chosen in streamlit_app.py (access.persona_selector) before
+    navigation is built; this only reads it back and returns the actor name.
+    Compliance notifications and AI usage are hidden from personas whose Data
+    Access Policy does not include compliance content (e.g. the IT Owner).
+    """
+    role = access.current_role()
+
+    if not access.can(role, "view_notifications"):
+        return role
 
     unread = db.q("SELECT count(*) AS n FROM notifications WHERE NOT read")[0]["n"]
     with st.sidebar.expander(f"🔔 Notifications ({unread} unread)"):

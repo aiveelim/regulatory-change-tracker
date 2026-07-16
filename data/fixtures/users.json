@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Root Administrator",
+    "email": "root.admin@firm.example",
+    "role": "Super User",
+    "status": "active",
+    "note": "Break-glass administrator - unrestricted access."
+  },
+  {
+    "name": "Ana Petrova",
+    "email": "ana.petrova@firm.example",
+    "role": "IT Owner",
+    "status": "active",
+    "note": "Head of Technology; owns user confirmation and the data access policy."
+  },
+  {
+    "name": "Sarah Mensah",
+    "email": "sarah.mensah@firm.example",
+    "role": "Compliance Lead",
+    "status": "active",
+    "note": "Drives regulatory change through the lifecycle."
+  },
+  {
+    "name": "Marcus Webb",
+    "email": "marcus.webb@firm.example",
+    "role": "Control Owner",
+    "status": "active",
+    "note": "Market Making - owns trading controls."
+  },
+  {
+    "name": "Priya Nair",
+    "email": "priya.nair@firm.example",
+    "role": "Control Owner",
+    "status": "active",
+    "note": "Securities & Prime Services - owns reporting controls."
+  },
+  {
+    "name": "Tom Beckett",
+    "email": "tom.beckett@firm.example",
+    "requested_role": "Control Owner",
+    "status": "pending",
+    "note": "New joiner in Agency & Execution - Energy. Awaiting IT confirmation."
+  },
+  {
+    "name": "Elena Rossi",
+    "email": "elena.rossi@firm.example",
+    "requested_role": "Compliance Lead",
+    "status": "pending",
+    "note": "Requested Compliance Lead access - needs role verification before confirming."
+  },
+  {
+    "name": "Daniel Osei",
+    "email": "daniel.osei@firm.example",
+    "requested_role": "Control Owner",
+    "status": "pending",
+    "note": "Contractor - awaiting confirmation."
+  },
+  {
+    "name": "Former Contractor",
+    "email": "former.contractor@vendor.example",
+    "role": "Control Owner",
+    "status": "suspended",
+    "note": "Engagement ended - access suspended, retained for audit history."
+  }
+]

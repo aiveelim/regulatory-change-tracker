@@ -183,7 +183,13 @@ def action_panel(actions: list[dict], empty: str) -> None:
                     open_change(a["change_id"])
             elif a.get("page"):
                 path, label, icon = a["page"]
-                right.page_link(path, label=label, icon=icon)
+                # Navigate via st.switch_page rather than st.page_link: page_link
+                # reads page_data["url_pathname"], which is absent from the page
+                # registry in some hosted page-management modes (pages/ dir +
+                # st.navigation) and raises KeyError, taking the whole lens down.
+                # switch_page resolves by script path and is robust there.
+                if right.button(label, key=f"action_page_{i}", icon=icon, width="stretch"):
+                    st.switch_page(path)
 
 
 # Per-change rollup used by several lenses.

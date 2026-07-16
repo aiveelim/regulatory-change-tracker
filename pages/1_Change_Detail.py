@@ -2,12 +2,19 @@
 
 import streamlit as st
 
-from src import alignment, assessment, db, matching, workflow
+from src import access, alignment, assessment, db, matching, workflow
 from src.app_common import bootstrap, severity_badge, sidebar, status_label
 
 bootstrap()
 actor = sidebar()
-is_lead = actor == "Compliance Lead"
+can_lifecycle = access.can(actor, "manage_lifecycle")
+can_controls = access.can(actor, "confirm_controls")
+can_routing = access.can(actor, "confirm_routing")
+can_recs = access.can(actor, "manage_recommendations")
+can_waive = access.can(actor, "waive_task")
+can_run = access.can(actor, "run_assessment")
+can_update = access.can(actor, "update_task")
+can_add_task = access.can(actor, "add_task")
 
 st.caption(
     "**Workflow step 2 of 4 · Work on a change** - assess, align and remediate one "
@@ -43,7 +50,7 @@ st.markdown(f"{status_label(change['status'])} · {severity_badge(change['priori
 # ---- Lifecycle actions -------------------------------------------------------
 progress = workflow.change_progress(change_id)
 next_states = workflow.ALLOWED_TRANSITIONS.get(change["status"], [])
-if next_states and is_lead:
+if next_states and can_lifecycle:
     cols = st.columns(len(next_states) + 2)
     for i, ns in enumerate(next_states):
         if cols[i].button(f"Move to {ns}", key=f"mv_{ns}"):
@@ -51,7 +58,7 @@ if next_states and is_lead:
             (st.success if ok else st.error)(msg)
             if ok:
                 st.rerun()
-elif not is_lead:
+elif not can_lifecycle:
     st.caption("Switch to Compliance Lead in the sidebar to manage the change lifecycle.")
 
 tab_src, tab_assess, tab_align, tab_gaps, tab_tasks, tab_audit = st.tabs(
@@ -67,15 +74,16 @@ with tab_src:
 
 # ---- Assessment --------------------------------------------------------------
 with tab_assess:
-    c1, c2 = st.columns(2)
-    if c1.button("▶ Run / refresh Tier 1 (free semantic match)"):
-        matching.score_change(change_id)
-        st.rerun()
-    tier2_label = "▶ Run Tier 2 (LLM)" if assessment.llm_available() else "▶ Run Tier 2 (fixture fallback - no API key)"
-    if c2.button(tier2_label):
-        with st.spinner("Running Tier 2 assessment..."):
-            assessment.run_tier2(change_id, actor)
-        st.rerun()
+    if can_run:
+        c1, c2 = st.columns(2)
+        if c1.button("▶ Run / refresh Tier 1 (free semantic match)"):
+            matching.score_change(change_id)
+            st.rerun()
+        tier2_label = "▶ Run Tier 2 (LLM)" if assessment.llm_available() else "▶ Run Tier 2 (fixture fallback - no API key)"
+        if c2.button(tier2_label):
+            with st.spinner("Running Tier 2 assessment..."):
+                assessment.run_tier2(change_id, actor)
+            st.rerun()
 
     assessments = db.q(
         "SELECT * FROM assessments WHERE change_id = ? ORDER BY created_at DESC", [change_id]
@@ -110,7 +118,7 @@ with tab_assess:
                 left.markdown(f"**{link['code']} - {link['name']}**  \n{link['department']}")
                 mid.markdown(f"{score}  \n_{link['rationale']}_")
                 status = link["status"]
-                if is_lead and status == "suggested":
+                if can_controls and status == "suggested":
                     if r.button("✔ Confirm", key=f"cok_{link['id']}"):
                         db.x("UPDATE assessment_controls SET status='confirmed' WHERE id = ?", [link["id"]])
                         db.audit(actor, "assessment_control", link["id"], "control_confirmed", link["code"])
@@ -124,7 +132,7 @@ with tab_assess:
 
 # ---- Departments -------------------------------------------------------------
 with tab_align:
-    if st.button("▶ Route to departments (embeddings + control inheritance)"):
+    if can_routing and st.button("▶ Route to departments (embeddings + control inheritance)"):
         alignment.route_departments(change_id, actor)
         st.rerun()
     aligns = db.q(
@@ -140,7 +148,7 @@ with tab_align:
             left, mid, r = st.columns([4, 5, 2])
             left.markdown(f"**{al['department']}**  \n{al['compliance_team']} · head: {al['head']}")
             mid.markdown(f"confidence {al['confidence']:.2f}  \n_{al['rationale']}_")
-            if is_lead and al["status"] == "suggested":
+            if can_routing and al["status"] == "suggested":
                 if r.button("✔ Confirm", key=f"aok_{al['id']}"):
                     alignment.set_alignment_status(al["id"], "confirmed", actor)
                     st.rerun()
@@ -207,7 +215,7 @@ with tab_gaps:
             for rec in recs:
                 left, r = st.columns([7, 3])
                 left.markdown(f"💡 **Recommendation** ({rec['effort']}): {rec['description']}")
-                if rec["status"] == "proposed" and is_lead:
+                if rec["status"] == "proposed" and can_recs:
                     b1, b2, b3 = r.columns(3)
                     if b1.button("✔", key=f"rok_{rec['id']}", help="Accept and create task"):
                         alignment.accept_recommendation(rec["id"], actor)
@@ -246,27 +254,31 @@ with tab_tasks:
             left, mid, r = st.columns([5, 3, 3])
             left.markdown(f"**{t['title']}**  \n{t['description'] or ''}")
             mid.markdown(f"👤 {t['owner']} · {t['department'] or '-'}  \nstatus: `{t['status']}`")
-            # Waiving happens via the Lead-only button below, not the selector.
-            options = [s for s in workflow.TASK_STATUSES if s != "waived" or s == t["status"]]
-            new_status = r.selectbox(
-                "Set status", options,
-                index=options.index(t["status"]),
-                key=f"ts_{t['id']}", label_visibility="collapsed",
-            )
-            if new_status != t["status"]:
-                workflow.set_task_status(t["id"], new_status, actor)
-                st.rerun()
-            if is_lead and t["status"] not in ("done", "waived"):
+            if can_update:
+                # Waiving happens via the Lead-only button below, not the selector.
+                options = [s for s in workflow.TASK_STATUSES if s != "waived" or s == t["status"]]
+                new_status = r.selectbox(
+                    "Set status", options,
+                    index=options.index(t["status"]),
+                    key=f"ts_{t['id']}", label_visibility="collapsed",
+                )
+                if new_status != t["status"]:
+                    workflow.set_task_status(t["id"], new_status, actor)
+                    st.rerun()
+            else:
+                r.markdown(f"status: `{t['status']}`")
+            if can_waive and t["status"] not in ("done", "waived"):
                 if r.button("🏳️ Waive", key=f"waive_{t['id']}"):
                     waive_task_dialog(t["id"])
 
-    with st.expander("➕ Add ad-hoc task"):
-        title = st.text_input("Task title", key="new_task_title")
-        desc = st.text_area("Description", key="new_task_desc")
-        owner = st.text_input("Owner", key="new_task_owner")
-        if st.button("Create task", disabled=not (title and owner)):
-            workflow.create_task(change_id, title, desc, owner, actor)
-            st.rerun()
+    if can_add_task:
+        with st.expander("➕ Add ad-hoc task"):
+            title = st.text_input("Task title", key="new_task_title")
+            desc = st.text_area("Description", key="new_task_desc")
+            owner = st.text_input("Owner", key="new_task_owner")
+            if st.button("Create task", disabled=not (title and owner)):
+                workflow.create_task(change_id, title, desc, owner, actor)
+                st.rerun()
 
 # ---- Audit ---------------------------------------------------------------------
 with tab_audit:

@@ -414,13 +414,27 @@ have zero external dependencies. The demo cannot be bricked by a missing secret.
     with st.expander("What about security and access control?"):
         st.markdown(
             """
-Honest answer: PoC-grade. The role switcher (Compliance Lead vs Control Owner)
-demonstrates *authorisation shape* - who may accept recommendations, confirm
-routings, move lifecycle states - but there is no authentication. Secrets follow
-Streamlit's standard resolution (env var, then secrets store) and never touch
-the repo. Production hardening is enumerated on the Productionisation tab:
-SSO/OIDC, server-side RBAC enforcement, encrypted-at-rest managed database,
-and per-user audit identity instead of a selected role name.
+A **Data Access Policy** (data minimisation) is the single source of truth in
+`src/access.py`: it maps four personas - **Compliance Lead**, **Control Owner**,
+**IT Owner** and **Super User** - to the pages and capabilities each may use, and
+is enforced in three layers:
+
+1. **Navigation** - `build_navigation()` registers only a persona's permitted
+   pages, so out-of-policy pages are unreachable (not merely hidden), even by
+   direct navigation.
+2. **In-page options** - pages call `access.can(role, capability)` to show or hide
+   controls, so a Control Owner never sees the Compliance Lead's decision buttons
+   and vice versa.
+3. **Backend** - `workflow`/`alignment` re-check the same capabilities before
+   mutating state, so gating is defence-in-depth rather than cosmetic.
+
+The **IT Owner** confirms users and assigns least-privilege personas (a stand-in
+for identity provisioning); the **Super User** is a break-glass admin. Honest
+scope: personas are still a demo stand-in for authenticated identity - there is no
+real authentication yet. Secrets follow Streamlit's standard resolution (env var,
+then secrets store) and never touch the repo. Production hardening (Productionisation
+tab): SSO/OIDC feeding the persona/role, the same policy enforced server-side as
+RBAC, an encrypted-at-rest managed database, and per-user audit identity.
 """
         )
     with st.expander("How would this scale 100x?"):

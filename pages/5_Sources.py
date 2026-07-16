@@ -2,11 +2,12 @@
 
 import streamlit as st
 
-from src import db, ingestion, matching
+from src import access, db, ingestion, matching
 from src.app_common import bootstrap, sidebar, throttled_poll
 
 bootstrap()
 actor = sidebar()
+can_manage = access.can(actor, "manage_sources")
 
 st.title("📶 Regulatory feeds")
 st.caption(
@@ -16,24 +17,25 @@ st.caption(
     "items keep the demo working offline and are pre-advanced across every lifecycle stage."
 )
 
-col1, col2 = st.columns([1, 1])
-if col1.button("🔄 Poll sources now", type="primary"):
-    with st.spinner("Polling regulatory sources..."):
-        results = ingestion.poll_all()
-    new_total = sum(r["new"] for r in results)
-    for r in results:
-        st.write(f"- **{r['name']}**: {r['new']} new item(s), status `{r['status']}`")
-    if new_total:
-        with st.spinner("Scoring new items with Tier 1..."):
-            for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
-                matching.score_change(change["id"])
-    st.success(f"Done - {new_total} new item(s).")
+if can_manage:
+    col1, col2 = st.columns([1, 1])
+    if col1.button("🔄 Poll sources now", type="primary"):
+        with st.spinner("Polling regulatory sources..."):
+            results = ingestion.poll_all()
+        new_total = sum(r["new"] for r in results)
+        for r in results:
+            st.write(f"- **{r['name']}**: {r['new']} new item(s), status `{r['status']}`")
+        if new_total:
+            with st.spinner("Scoring new items with Tier 1..."):
+                for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
+                    matching.score_change(change["id"])
+        st.success(f"Done - {new_total} new item(s).")
 
-if col2.button("📦 Reload demo fixture items"):
-    added = ingestion.load_demo_fixtures(actor)
-    for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
-        matching.score_change(change["id"])
-    st.success(f"{added} fixture item(s) loaded (duplicates skipped).")
+    if col2.button("📦 Reload demo fixture items"):
+        added = ingestion.load_demo_fixtures(actor)
+        for change in db.q("SELECT id FROM changes WHERE priority IS NULL"):
+            matching.score_change(change["id"])
+        st.success(f"{added} fixture item(s) loaded (duplicates skipped).")
 
 # Throttled auto-poll on page load (cached for 30 minutes).
 auto = throttled_poll()
@@ -75,5 +77,5 @@ def reset_dialog():
         st.rerun()
 
 
-if st.button("♻️ Reset database (re-seed from fixtures)"):
+if can_manage and st.button("♻️ Reset database (re-seed from fixtures)"):
     reset_dialog()

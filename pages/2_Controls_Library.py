@@ -2,11 +2,12 @@
 
 import streamlit as st
 
-from src import db
+from src import access, db
 from src.app_common import bootstrap, sidebar
 
 bootstrap()
 actor = sidebar()
+can_edit = access.can(actor, "edit_controls")
 
 st.title("🗂️ Controls library")
 st.caption("Internal control library mapped to the firm's business processes and FCA sourcebooks.")
@@ -39,7 +40,9 @@ st.dataframe(
 
 st.subheader("Edit a control")
 by_code = {f"{c['code']} - {c['name']}": c for c in controls}
-if by_code:
+if not can_edit:
+    st.caption("You have view-only access to the controls library.")
+elif by_code:
     picked = st.selectbox("Control", list(by_code))
     ctl = by_code[picked]
     with st.form("edit_control"):

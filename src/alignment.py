@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from . import db
-from .workflow import LEAD_ROLE
+from . import access, db
 
 
-def _require_lead(actor: str, action: str) -> None:
-    if actor != LEAD_ROLE:
+def _require(actor: str, capability: str, action: str) -> None:
+    if not access.can(actor, capability):
         raise PermissionError(f"Only the Compliance Lead can {action}.")
 
 
@@ -84,7 +83,7 @@ def route_departments(change_id: str, actor: str = "system", top_n: int = 4) -> 
 
 
 def set_alignment_status(alignment_id: str, status: str, actor: str) -> None:
-    _require_lead(actor, "confirm or reject department routing")
+    _require(actor, "confirm_routing", "confirm or reject department routing")
     with db.tx():
         db.x("UPDATE alignments SET status = ? WHERE id = ?", [status, alignment_id])
         row = db.q(
@@ -105,7 +104,7 @@ def set_alignment_status(alignment_id: str, status: str, actor: str) -> None:
 
 def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
     """Accept a recommendation and convert it into a pre-assigned task."""
-    _require_lead(actor, "accept a recommendation")
+    _require(actor, "manage_recommendations", "accept a recommendation")
     rec = db.q("SELECT * FROM recommendations WHERE id = ?", [rec_id])[0]
     gap = db.q("SELECT * FROM gaps WHERE id = ?", [rec["gap_id"]])[0]
 
@@ -174,7 +173,7 @@ def accept_recommendation(rec_id: str, actor: str, due_date=None) -> str:
 
 
 def reject_recommendation(rec_id: str, reason: str, actor: str) -> None:
-    _require_lead(actor, "reject a recommendation")
+    _require(actor, "manage_recommendations", "reject a recommendation")
     with db.tx():
         db.x(
             "UPDATE recommendations SET status = 'rejected', reject_reason = ? WHERE id = ?",
@@ -191,7 +190,7 @@ def reject_recommendation(rec_id: str, reason: str, actor: str) -> None:
 
 
 def edit_recommendation(rec_id: str, description: str, effort: str, actor: str) -> None:
-    _require_lead(actor, "edit a recommendation")
+    _require(actor, "manage_recommendations", "edit a recommendation")
     with db.tx():
         db.x(
             "UPDATE recommendations SET description = ?, effort = ? WHERE id = ?",

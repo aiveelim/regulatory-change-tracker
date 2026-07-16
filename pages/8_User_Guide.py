@@ -93,16 +93,22 @@ st.info(
 # ======================================================================================
 st.header("Guides by role")
 st.caption(
-    "Switch *Acting as* in the sidebar (Compliance Lead / Control Owner) to make the "
-    "matching controls appear throughout the app. Dashboard lenses are chosen with the "
-    "*View as* selector on the Compliance Dashboard page itself, while the Team manager "
-    "and Internal auditor personas each have their own read-only page under Oversight."
+    "Switch *Signed in as* in the sidebar to become a persona. A **Data Access Policy** "
+    "(data minimisation) then decides what you see: the Compliance Lead drives the "
+    "workflow, the Control Owner only sees delivery pages and options, the IT Owner sees "
+    "user administration but no compliance content, and the Super User sees everything. "
+    "Pages outside your persona's policy are hidden from the sidebar entirely. Dashboard "
+    "lenses are chosen with the *View as* selector on the Compliance Dashboard page."
 )
 
-tab_lead, tab_owner, tab_dash, tab_mgr, tab_audit, tab_dept, tab_system = st.tabs(
+(
+    tab_lead, tab_owner, tab_it, tab_super, tab_dash, tab_mgr, tab_audit, tab_dept, tab_system
+) = st.tabs(
     [
         "🧑‍⚖️ Compliance Lead",
         "🔧 Control Owner",
+        "🛡️ IT Owner",
+        "👑 Super User",
         "📊 Dashboard users",
         "👥 Team manager",
         "🔍 Internal auditor",
@@ -117,14 +123,14 @@ with tab_lead:
     st.markdown(
         "You drive every change through the lifecycle: triage the inbox, confirm or "
         "reject what the AI proposes, and decide what becomes real remediation work. "
-        "All accept/confirm/reject controls in the app appear only when *Acting as* is "
+        "All accept/confirm/reject controls in the app appear only when *Signed in as* is "
         "set to **Compliance Lead**."
     )
 
     st.success(
         """
 **Your first 10 minutes**
-1. Set *Acting as* to **Compliance Lead** in the sidebar.
+1. Set *Signed in as* to **Compliance Lead** in the sidebar.
 2. Open the **Inbox** and filter status to `new` - this is your triage queue.
 3. Open one change, read the *Source* tab, and click **Move to triaged** (or **dismissed**).
 4. On the *Assessment* tab, run **Tier 2** and confirm/reject the proposed control links.
@@ -248,7 +254,7 @@ with tab_owner:
     st.success(
         """
 **Your first 10 minutes**
-1. Set *Acting as* to **Control Owner** in the sidebar.
+1. Set *Signed in as* to **Control Owner** in the sidebar.
 2. Open the **Remediation Board** and filter **Owner** to your name (or filter by
    your department).
 3. Pick a task in the *Open* lane and move it to **in_progress** with the selector
@@ -298,6 +304,74 @@ with tab_owner:
   with the Lead rather than marking it done.
 """
         )
+
+# ---- IT Owner --------------------------------------------------------------------------
+with tab_it:
+    st.subheader("IT Owner")
+    st.markdown(
+        "You own **identity and access**, not compliance content. Your job is to confirm "
+        "who may use the platform, assign each person the least-privilege persona for their "
+        "role, and maintain the **Data Access Policy**. By data minimisation you see the "
+        "**User & access management** page (plus this guide) and nothing else - no changes, "
+        "gaps, tasks, dashboards or controls."
+    )
+
+    st.success(
+        """
+**Your first 10 minutes**
+1. Set *Signed in as* to **IT Owner** in the sidebar.
+2. Open **User & access management** (Administration section).
+3. Work the **Confirm pending users** list: verify each person, pick the
+   least-privilege persona that lets them do their job, and click **✅ Confirm**
+   (or **🚫 Decline**).
+4. Review the **User directory** and use **Manage an existing user** to change a
+   persona, suspend a leaver, or reactivate someone.
+5. Open the **Data Access Policy** tabs to see exactly which persona can reach which
+   page and perform which action.
+"""
+    )
+
+    with st.expander("Confirm users & assign personas", expanded=False):
+        st.markdown(
+            """
+- New sign-ups arrive as **pending**. Each shows the persona they *requested* - treat
+  it as a request, not an entitlement.
+- Assign the **least-privilege** persona: **Compliance Lead** (drives the workflow and
+  makes decisions), **Control Owner** (delivers remediation), or **IT Owner** (manages
+  access). The **Super User** break-glass identity is deliberately not assignable here.
+- **Confirm** grants access immediately; **Decline** suspends the sign-up. Both are
+  written to the audit trail with your identity.
+"""
+        )
+
+    with st.expander("Maintain the Data Access Policy"):
+        st.markdown(
+            """
+- The **Page access** matrix shows which persona can open each page (blank = hidden
+  from navigation entirely, not just disabled).
+- The **Capabilities** matrix shows which persona may perform each action (blank =
+  the option is hidden *and* the backend rejects it).
+- The policy is the single source of truth in `src/access.py`; it is enforced in three
+  layers - navigation, in-page options and backend actions - so access cannot be
+  regained by guessing a URL.
+"""
+        )
+
+# ---- Super User ------------------------------------------------------------------------
+with tab_super:
+    st.subheader("Super User")
+    st.markdown(
+        "The **Super User** is a break-glass administrator with **unrestricted access**: "
+        "every page and every option, across both the compliance workflow and user "
+        "administration. It exists for setup, demos and emergency access - in production "
+        "it maps to a privileged, closely-audited admin identity, not a day-to-day login."
+    )
+    st.info(
+        "Because the Super User can do everything the Compliance Lead, Control Owner and "
+        "IT Owner can, use one of those personas for normal work and reserve the Super "
+        "User for administration. Every Super User action is still recorded in the audit "
+        "trail under its own identity."
+    )
 
 # ---- Dashboard users -------------------------------------------------------------------
 with tab_dash:
@@ -576,8 +650,14 @@ follows the order you work a regulatory change; the other sections support that 
 
 | Page | What it's for | Used mostly by |
 | --- | --- | --- |
-| **Controls library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
-| **Regulatory feeds** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
+| **Controls library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead, Control Owner |
+| **Regulatory feeds** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead |
+
+**Administration**
+
+| Page | What it's for | Used mostly by |
+| --- | --- | --- |
+| **User & access management** | Confirm users, assign personas, and maintain the Data Access Policy (page + capability matrices) | IT Owner, Super User |
 
 **Help**
 
@@ -588,24 +668,50 @@ follows the order you work a regulatory change; the other sections support that 
 """
     )
 
-with st.expander("🔐 Who can do what - permissions at a glance"):
+with st.expander("🔐 Who can do what - the Data Access Policy at a glance"):
     st.markdown(
         """
-| Action | Compliance Lead | Control Owner |
-| --- | :-: | :-: |
-| Move a change through the lifecycle | ✅ | ❌ (buttons hidden) |
-| Confirm / reject linked controls | ✅ | 👁 view only |
-| Confirm / reject department routing | ✅ | 👁 view only |
-| Accept / edit / reject recommendations | ✅ | 👁 view only |
-| Run Tier 1 / Tier 2 assessment | ✅ | ✅ |
-| Change a task's status (open / in progress / blocked / done) | ✅ | ✅ |
-| Waive a task (reason mandatory) | ✅ | ❌ (enforced) |
-| Add an ad-hoc task | ✅ | ✅ |
-| Edit the controls library | ✅ | ✅ |
-| Poll sources / reset the database | ✅ | ✅ |
+Access is governed by a **Data Access Policy** (data minimisation): each persona is
+granted only the pages and options its job needs. Blank = hidden and enforced, not
+merely disabled. The IT Owner can view and maintain the live version of these matrices
+on the **User & access management** page.
 
-Roles here are a demo-level switcher (the sidebar radio), not authentication - the
-selected role is recorded as the actor on every audit event.
+**Which pages each persona can open**
+
+| Page | Compliance Lead | Control Owner | IT Owner | Super User |
+| --- | :-: | :-: | :-: | :-: |
+| Triage inbox | ✅ | | | ✅ |
+| Work on a change | ✅ | ✅ | | ✅ |
+| Review gaps | ✅ | ✅ | | ✅ |
+| Track remediation | ✅ | ✅ | | ✅ |
+| Compliance dashboard | ✅ | | | ✅ |
+| Team manager | ✅ | | | ✅ |
+| Internal audit | ✅ | | | ✅ |
+| Controls library | ✅ | ✅ | | ✅ |
+| Regulatory feeds | ✅ | | | ✅ |
+| User & access management | | | ✅ | ✅ |
+| User guide / How it's built | ✅ | ✅ | ✅ | ✅ |
+
+**Which actions each persona may perform**
+
+| Action | Compliance Lead | Control Owner | IT Owner | Super User |
+| --- | :-: | :-: | :-: | :-: |
+| Move a change through the lifecycle | ✅ | | | ✅ |
+| Confirm / reject linked controls | ✅ | 👁 view only | | ✅ |
+| Confirm / reject department routing | ✅ | 👁 view only | | ✅ |
+| Accept / edit / reject recommendations | ✅ | 👁 view only | | ✅ |
+| Run Tier 1 / Tier 2 assessment | ✅ | ✅ | | ✅ |
+| Change a task's status | ✅ | ✅ | | ✅ |
+| Waive a task (reason mandatory) | ✅ | ❌ (enforced) | | ✅ |
+| Add an ad-hoc task | ✅ | ✅ | | ✅ |
+| Edit the controls library | ✅ | ✅ | | ✅ |
+| Poll sources / reset the database | ✅ | | | ✅ |
+| Confirm users & assign roles | | | ✅ | ✅ |
+
+Personas here are a demo stand-in for authenticated identities (chosen with the sidebar
+*Signed in as* selector), not real authentication - the selected persona is recorded as
+the actor on every audit event, and the policy is enforced in navigation, in-page
+options and the backend.
 """
     )
 
@@ -634,7 +740,7 @@ with st.expander("🛟 Troubleshooting & FAQ"):
     st.markdown(
         """
 **I can't see the Move to / Confirm / Accept buttons.**
-Your *Acting as* role in the sidebar is **Control Owner**. Switch to
+Your *Signed in as* persona in the sidebar is **Control Owner**. Switch to
 **Compliance Lead** - decision controls only render for that role.
 
 **"Cannot move to remediating - N recommendation(s) still awaiting review."**
