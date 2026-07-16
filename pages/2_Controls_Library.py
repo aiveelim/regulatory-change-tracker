@@ -2,10 +2,8 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Controls library", page_icon="🗂️", layout="wide")
-
-from src import db  # noqa: E402
-from src.app_common import bootstrap, sidebar  # noqa: E402
+from src import db
+from src.app_common import bootstrap, sidebar
 
 bootstrap()
 actor = sidebar()

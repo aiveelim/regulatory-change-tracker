@@ -6,10 +6,8 @@ import re
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Implementation", page_icon="🧱", layout="wide")
-
-from src import assessment, db, matching  # noqa: E402
-from src.app_common import bootstrap, sidebar  # noqa: E402
+from src import assessment, db, matching
+from src.app_common import bootstrap, sidebar
 
 bootstrap()
 actor = sidebar()

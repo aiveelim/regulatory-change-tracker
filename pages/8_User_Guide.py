@@ -2,9 +2,7 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="User guide", page_icon="📖", layout="wide")
-
-from src.app_common import bootstrap, sidebar  # noqa: E402
+from src.app_common import bootstrap, sidebar
 
 bootstrap()
 actor = sidebar()
@@ -135,7 +133,7 @@ with tab_lead:
     with st.expander("Step 1 - Monitor the inbox", expanded=False):
         st.markdown(
             """
-- The **Inbox** (entry page) lists all changes in flight with their Tier 1 top score,
+- The **Inbox** (default page) lists all changes in flight with their Tier 1 top score,
   open gaps and open tasks. Use the **status filter** to focus on one stage - e.g.
   only `new` items awaiting triage.
 - Missed something in the feeds? **➕ Add change manually** pastes a publication in;
@@ -409,17 +407,27 @@ st.header("Reference")
 with st.expander("🗺️ Page map - what each page is for"):
     st.markdown(
         """
+The sidebar groups pages into two sections: **Workflow** (day-to-day lifecycle work,
+ordered to follow the lifecycle) and **Information** (read/learn).
+
+**Workflow**
+
 | Page | What it's for | Used mostly by |
 | --- | --- | --- |
-| **Inbox** (entry page) | All changes in flight: status filter, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
-| **Change Detail** | Work a single change end to end: Source, Assessment, Departments, Gaps & recommendations, Tasks, Audit trail | Everyone |
-| **Controls Library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
-| **Gap Register** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
-| **Remediation Board** | Kanban of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
-| **Sources** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
-| **Compliance Dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
-| **Implementation** | Architecture, AI pipeline, cost model, productionisation notes | Technical audiences |
-| **User Guide** | This page | Everyone |
+| 📡 **Inbox** (default page) | All changes in flight: status filter, Tier 1 scores, open gaps/tasks, add change manually | Compliance Lead |
+| 🔎 **Change Detail** | Work a single change end to end: Source, Assessment, Departments, Gaps & recommendations, Tasks, Audit trail | Everyone |
+| 🕳️ **Gap Register** | Firm-wide view of every gap, filterable by department, category, severity, recommendation status | Lead, department teams |
+| 🛠️ **Remediation Board** | Kanban of all tasks: Open → In progress → Blocked → Done / Waived, filter by owner/department | Control Owners |
+| 📊 **Compliance Dashboard** | Management views via four *View as* lenses (CCO, Global Head, Head of Compliance, Team Manager) | Management |
+| 🗂️ **Controls Library** | Browse and edit internal controls (name, description, owner, keywords) and departments | Compliance Lead |
+| 📶 **Sources** | Regulator/exchange feed management (FCA, CFTC, NFA, LME, CME, ICE), poll now, demo fixtures, database reset | Compliance Lead / admin |
+
+**Information**
+
+| Page | What it's for | Used mostly by |
+| --- | --- | --- |
+| 📖 **User Guide** | This page | Everyone |
+| 🧱 **Implementation** | Architecture, AI pipeline, cost model, productionisation notes | Technical audiences |
 """
     )
 

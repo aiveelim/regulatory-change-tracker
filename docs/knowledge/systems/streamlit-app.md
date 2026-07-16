@@ -9,8 +9,17 @@ timestamp: 2026-07-10
 
 # Streamlit application
 
-Single deployable unit running on Streamlit Community Cloud. Six pages: Inbox (entry
-point), Change detail, Controls library, Gap register, Remediation board, Sources.
+Single deployable unit running on Streamlit Community Cloud. The entrypoint
+(`streamlit_app.py`) is a thin `st.navigation` router that registers all pages with
+titles/icons and groups the sidebar into two sections:
+
+- **Workflow** (lifecycle order): Inbox (default), Change Detail, Gap Register,
+  Remediation Board, Compliance Dashboard, Controls Library, Sources.
+- **Information**: User Guide, Implementation.
+
+Page scripts live under `pages/` and are no longer auto-discovered by filename;
+ordering and labels come from `st.Page(...)`. `st.set_page_config` is called once in
+the entrypoint. Each page still calls `bootstrap()` / `sidebar()` itself.
 
 - Uses `st.dialog` for edit/confirm modals and `@st.fragment` for partial board reruns.
 - `st.cache_resource` holds the embedding model and the seeded database bootstrap;

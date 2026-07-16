@@ -2,10 +2,8 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Gap register", page_icon="🕳️", layout="wide")
-
-from src import db  # noqa: E402
-from src.app_common import bootstrap, open_change, severity_badge, sidebar  # noqa: E402
+from src import db
+from src.app_common import bootstrap, open_change, severity_badge, sidebar
 
 bootstrap()
 actor = sidebar()

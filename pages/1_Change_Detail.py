@@ -2,10 +2,8 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Change detail", page_icon="🔎", layout="wide")
-
-from src import alignment, assessment, db, matching, workflow  # noqa: E402
-from src.app_common import bootstrap, severity_badge, sidebar, status_label  # noqa: E402
+from src import alignment, assessment, db, matching, workflow
+from src.app_common import bootstrap, severity_badge, sidebar, status_label
 
 bootstrap()
 actor = sidebar()

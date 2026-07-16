@@ -5,10 +5,8 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Compliance dashboard", page_icon="📊", layout="wide")
-
-from src import db  # noqa: E402
-from src.app_common import (  # noqa: E402
+from src import db
+from src.app_common import (
     bootstrap,
     open_change,
     severity_badge,

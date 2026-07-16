@@ -2,10 +2,8 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Remediation board", page_icon="🛠️", layout="wide")
-
-from src import db, workflow  # noqa: E402
-from src.app_common import bootstrap, open_change, sidebar  # noqa: E402
+from src import db, workflow
+from src.app_common import bootstrap, open_change, sidebar
 
 bootstrap()
 actor = sidebar()

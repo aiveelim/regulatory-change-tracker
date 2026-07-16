@@ -2,21 +2,19 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Sources", page_icon="📶", layout="wide")
-
-from src import db, ingestion, matching  # noqa: E402
-from src.app_common import bootstrap, sidebar, throttled_poll  # noqa: E402
+from src import db, ingestion, matching
+from src.app_common import bootstrap, sidebar, throttled_poll
 
 bootstrap()
 actor = sidebar()
 
 st.title("📶 Regulatory sources")
-    st.caption(
-        "Configured regulator and exchange sources: UK FCA, US CFTC/NFA, and LME/CME/ICE "
-        "rule filings and disciplinary notices. Sources auto-poll when this page is visited "
-        "(throttled to once per 30 minutes); use Poll now to force a fetch. Bundled fixture "
-        "items keep the demo working offline and are pre-advanced across every lifecycle stage."
-    )
+st.caption(
+    "Configured regulator and exchange sources: UK FCA, US CFTC/NFA, and LME/CME/ICE "
+    "rule filings and disciplinary notices. Sources auto-poll when this page is visited "
+    "(throttled to once per 30 minutes); use Poll now to force a fetch. Bundled fixture "
+    "items keep the demo working offline and are pre-advanced across every lifecycle stage."
+)
 
 col1, col2 = st.columns([1, 1])
 if col1.button("🔄 Poll sources now", type="primary"):
