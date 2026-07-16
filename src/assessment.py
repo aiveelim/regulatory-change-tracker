@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from . import db
 
-DEFAULT_MODEL = "openai:gpt-5.5-medium"
+DEFAULT_MODEL = "openai:gpt-5.5"
 
 
 class ControlLink(BaseModel):
@@ -143,10 +143,16 @@ def run_tier2(change_id: str, actor: str = "system") -> dict:
         result, usage, model_used = _call_llm(change, candidates, departments)
         tier = "tier2"
     else:
-        result = _fixture_result(change)
-        usage = (0, 0)
-        model_used = "fixture-fallback"
+        result, usage, model_used = _fixture_result(change)
         tier = "fixture"
+        if usage != (0, 0):
+            # Replay the representative Tier 2 spend captured when this fixture
+            # was generated, so the offline demo's cost dashboard (sidebar +
+            # ai_usage metric) stays populated without burning a live API call.
+            db.x(
+                "INSERT INTO ai_usage VALUES (?, ?, ?, ?, ?, ?, 'tier2-assessment')",
+                [db.new_id(), db.now(), change_id, model_used, usage[0], usage[1]],
+            )
 
     assessment_id = _persist(change_id, result, tier, model_used, usage, candidates, departments)
     db.audit(actor, "change", change_id, "tier2_assessed", f"tier={tier}, model={model_used}")
@@ -160,7 +166,9 @@ def _call_llm(change: dict, candidates: list[dict], departments: list[dict]):
     os.environ.setdefault("OPENAI_API_KEY", get_api_key() or "")
     agent = Agent(model_name, output_type=AssessmentResult, retries=2)
     run = agent.run_sync(_build_prompt(change, candidates, departments))
-    usage = run.usage()
+    # pydantic-ai exposes usage as a callable in some versions and a property
+    # (RunUsage) in others; support both.
+    usage = run.usage() if callable(run.usage) else run.usage
     prompt_tokens = getattr(usage, "input_tokens", 0) or getattr(usage, "request_tokens", 0) or 0
     completion_tokens = getattr(usage, "output_tokens", 0) or getattr(usage, "response_tokens", 0) or 0
     db.x(
@@ -170,10 +178,21 @@ def _call_llm(change: dict, candidates: list[dict], departments: list[dict]):
     return run.output, (prompt_tokens, completion_tokens), model_name
 
 
-def _fixture_result(change: dict) -> AssessmentResult:
+def _fixture_result(change: dict) -> tuple[AssessmentResult, tuple[int, int], str]:
+    """Load the canned assessment for offline demos.
+
+    Returns the parsed result plus the representative (prompt, completion) token
+    counts and model name captured when the fixture was generated from a live
+    model. Entries without that metadata (e.g. the ``generic`` fallback) report
+    zero spend under the ``fixture-fallback`` label.
+    """
     canned = db.load_fixture("canned_assessments.json")
     data = canned.get(change.get("fixture_key") or "", None) or canned["generic"]
-    return AssessmentResult.model_validate(data)
+    result = AssessmentResult.model_validate(data)
+    prompt = int(data.get("prompt_tokens") or 0)
+    completion = int(data.get("completion_tokens") or 0)
+    model = data.get("model") or "fixture-fallback"
+    return result, (prompt, completion), model
 
 
 def _persist(

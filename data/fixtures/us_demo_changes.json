@@ -15,6 +15,7 @@
     }
   },
   {
+    "fixture_key": "nfa_supervision",
     "title": "NFA Notice to Members I-26-18: Enhanced supervision requirements for branch offices and remote associated persons",
     "summary": "NFA reminds FCM and IB Members of diligent supervision obligations under NFA Compliance Rule 2-9 for branch offices and remote APs, and sets out new annual branch inspection documentation standards effective 1 December 2026.",
     "source_name": "NFA Notices to Members (fixture)",
@@ -29,6 +30,7 @@
     }
   },
   {
+    "fixture_key": "lme_disciplinary",
     "title": "LME Disciplinary Notice 26/201: Disciplinary action against a Category 2 Member for position reporting failures",
     "summary": "The LME has settled disciplinary proceedings against a Category 2 Member for breaches of commodity position reporting requirements and inadequate risk systems under the LME Rulebook, with a financial penalty of £180,000.",
     "source_name": "LME Notices (fixture)",
@@ -59,6 +61,7 @@
     }
   },
   {
+    "fixture_key": "ice_position_limits",
     "title": "ICE Futures Europe Circular 26/112: Amendments to position limits and reporting for Softs contracts",
     "summary": "ICE Futures Europe is amending spot-month position limits for Cocoa and Robusta Coffee contracts, introducing revised delivery-month accountability levels and updated large position reporting timelines effective 1 October 2026.",
     "source_name": "ICE Futures Europe Circulars (fixture)",
