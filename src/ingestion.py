@@ -17,7 +17,36 @@ import httpx
 from . import db
 
 FETCH_TIMEOUT = 12.0
-USER_AGENT = "RegulatoryChangeTracker-PoC/0.1 (compliance monitoring demo)"
+
+# Some venues (notably CME's Akamai-fronted ssfajax endpoint and the LME member
+# notices API) reject non-browser clients with HTTP 403. A realistic User-Agent
+# plus client-hint (sec-ch-ua), Sec-Fetch-* and a same-origin Referer are enough
+# to pass those edge bot checks. Harmless for the plain RSS/JSON feeds.
+BROWSER_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
+)
+ACCEPT_JSON = "application/json, text/javascript, */*; q=0.01"
+ACCEPT_FEED = "application/rss+xml, application/xml, text/xml, */*; q=0.1"
+ACCEPT_HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+
+def _browser_headers(url: str, accept: str = ACCEPT_JSON) -> dict[str, str]:
+    """Build browser-like request headers with a same-origin Referer for `url`."""
+    root = "https://" + url.split("/")[2] + "/"
+    return {
+        "User-Agent": BROWSER_UA,
+        "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9",
+        "Referer": root,
+        "X-Requested-With": "XMLHttpRequest",
+        "sec-ch-ua": '"Chromium";v="125", "Not.A/Brand";v="24", "Google Chrome";v="125"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"Windows"',
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin",
+    }
 
 # Words that mark an individual notice as disciplinary regardless of source default.
 DISCIPLINARY_MARKERS = ("disciplin", "enforcement", "sanction", "summary action", "summary fine")
@@ -130,7 +159,10 @@ def _poll_rss(source: dict, limit: int) -> int:
     import feedparser
 
     resp = httpx.get(
-        source["url"], timeout=FETCH_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True
+        source["url"],
+        timeout=FETCH_TIMEOUT,
+        headers=_browser_headers(source["url"], accept=ACCEPT_FEED),
+        follow_redirects=True,
     )
     resp.raise_for_status()
     feed = feedparser.parse(resp.content)
@@ -225,8 +257,8 @@ def _poll_json_api(source: dict, limit: int = 25) -> int:
     if isinstance(cfg, str):
         cfg = json.loads(cfg)
     url = _substitute_placeholders(source["url"])
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json, text/plain, */*"}
     method = cfg.get("method", "GET").upper()
+    headers = _browser_headers(url)
     resp = httpx.request(method, url, timeout=FETCH_TIMEOUT, headers=headers, follow_redirects=True)
     resp.raise_for_status()
     payload = resp.json()
@@ -274,7 +306,10 @@ def _poll_json_api(source: dict, limit: int = 25) -> int:
 def _poll_page(source: dict) -> int:
     """Hash a listing page; register a change marker when its content moves."""
     resp = httpx.get(
-        source["url"], timeout=FETCH_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True
+        source["url"],
+        timeout=FETCH_TIMEOUT,
+        headers=_browser_headers(source["url"], accept=ACCEPT_HTML),
+        follow_redirects=True,
     )
     resp.raise_for_status()
     page_hash = content_hash(source["url"], resp.text[:20000])

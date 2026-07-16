@@ -339,7 +339,7 @@
   },
   "cftc_enforcement": {
     "summary": "The update is a CFTC enforcement action rather than a new rule, but it creates a clear supervisory read-across for any firm operating as, or supporting, a US FCM/clearing business. The firm should immediately review whether residual interest in customer segregated accounts is calculated, monitored, escalated and reported with sufficient accuracy, automation, same-day response and independent oversight. The highest impact is on customer asset/segregation governance, daily segregation statements, under-margined account coverage, and supervision of operational controls supporting CFTC/NFA obligations.",
-    "severity": "high",
+    "severity": "critical",
     "control_links": [
       {
         "control_code": "US-01",
